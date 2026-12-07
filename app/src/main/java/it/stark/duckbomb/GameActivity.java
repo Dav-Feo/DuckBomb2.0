@@ -55,10 +55,18 @@ public class GameActivity extends AppCompatActivity {
     private long sessionOpenedAt;
     private int sessionPauses;
     private boolean sessionPlayed, sessionRecorded;
+    private boolean leavingSession;
+    private long lastCheckpoint = -1L, lastBatteryCheck = -1L;
+    private State checkpointState;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             refresh();
+            long now=SystemClock.elapsedRealtime();
+            if (lastBatteryCheck<0 || now-lastBatteryCheck>=30000L) {
+                lastBatteryCheck=now;
+                BatteryWarning.check(GameActivity.this,false);
+            }
             if (foreground) handler.postDelayed(this, 100);
         }
     };
@@ -78,6 +86,9 @@ public class GameActivity extends AppCompatActivity {
         remainingMs = totalMs;
         delaySeconds = Math.max(1, Math.min(3600, getIntent().getIntExtra("gameDelay", 60)));
         if (saved != null) {
+            sessionName = saved.getString("logName", sessionName);
+            operation = sessionName;
+            totalMs = saved.getLong("logTotal", totalMs);
             state = State.valueOf(saved.getString("state", State.STANDBY.name()));
             remainingMs = saved.getLong("remainingMs", totalMs);
             deadlineMs = saved.getLong("deadlineMs", 0L);
@@ -89,6 +100,21 @@ public class GameActivity extends AppCompatActivity {
             sessionPlayed = saved.getBoolean("logPlayed", false);
             sessionRecorded = saved.getBoolean("logRecorded", false);
         }
+        if (saved == null && getIntent().hasExtra("recoverSessionId")) {
+            SessionRecoveryStore.Entry entry=SessionRecoveryStore.read(this);
+            if (entry!=null && entry.id.equals(getIntent().getStringExtra("recoverSessionId"))) {
+                operation=entry.name; sessionName=entry.name; sessionId=entry.id;
+                sessionOpenedAt=entry.opened; totalMs=entry.total; remainingMs=entry.remaining;
+                sessionPauses=entry.pauses; delaySeconds=entry.delay; sessionPlayed=true;
+                deadlineMs=0; state=State.PAUSED;
+                SystemLogStore.record(this,"RECOVERY","Session restored in standby",null);
+            } else {
+                finish(); return;
+            }
+        }
+        // A recreated screen must never automatically resume a running simulation.
+        if (state==State.ACTIVE) { state=State.PAUSED; deadlineMs=0; sessionPauses++; }
+        if (state==State.PRE_GAME) { state=State.STANDBY; deadlineMs=0; }
         ((TextView) findViewById(R.id.txtOperation)).setText(operation);
         timer = findViewById(R.id.txtGameTimer);
         label = findViewById(R.id.txtTimerLabel);
@@ -240,7 +266,23 @@ public class GameActivity extends AppCompatActivity {
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
         end.setVisibility(state == State.EXPIRED ? View.GONE : View.VISIBLE);
-        if (state == State.EXPIRED) saveSessionHistory(true);
+        if (state == State.EXPIRED) {
+            saveSessionHistory(true);
+            if (sessionRecorded) SessionRecoveryStore.clear(this,sessionId);
+        } else if (sessionPlayed && !leavingSession && foreground) {
+            saveCheckpoint(false);
+        }
+    }
+
+    private void saveCheckpoint(boolean force) {
+        if (!sessionPlayed || sessionRecorded || remainingMs<=0 || leavingSession) return;
+        if (state!=State.ACTIVE && state!=State.PAUSED) return;
+        long now=SystemClock.elapsedRealtime();
+        if (!force && checkpointState==state && (state==State.PAUSED || now-lastCheckpoint<5000L)) return;
+        lastCheckpoint=now; checkpointState=state;
+        if (!SessionRecoveryStore.save(this,sessionId,sessionName,totalMs,remainingMs,sessionOpenedAt,sessionPauses,delaySeconds)) {
+            SystemLogStore.record(this,"RECOVERY","Checkpoint write failed",null);
+        }
     }
 
     // Local audio cues; no hardware control.
@@ -298,12 +340,16 @@ public class GameActivity extends AppCompatActivity {
         try {
             if (gameTone != null) gameTone.stopTone();
             voicePlayer = MediaPlayer.create(this, resource);
-            if (voicePlayer == null) return false;
+            if (voicePlayer == null) {
+                SystemLogStore.record(this,"AUDIO","MediaPlayer unavailable",null);
+                return false;
+            }
             voicePlayer.setVolume(gameVolume / 100f, gameVolume / 100f);
             voicePlayer.setOnCompletionListener(player -> {
                 if (voicePlayer == player) releaseVoice();
             });
             voicePlayer.setOnErrorListener((player, what, extra) -> {
+                SystemLogStore.record(this,"AUDIO","Decoder error "+what+" / "+extra,null);
                 if (voicePlayer == player) releaseVoice();
                 return true;
             });
@@ -311,6 +357,7 @@ public class GameActivity extends AppCompatActivity {
             return true;
         } catch (RuntimeException e) {
             Log.w("GameActivity", "Local audio unavailable", e);
+            SystemLogStore.record(this,"AUDIO","Local audio unavailable",e);
             releaseVoice();
             return false;
         }
@@ -333,21 +380,29 @@ public class GameActivity extends AppCompatActivity {
             gameTone = new ToneGenerator(AudioManager.STREAM_MUSIC, gameVolume);
         } catch (RuntimeException e) {
             Log.w("GameActivity", "Game audio unavailable", e);
+            SystemLogStore.record(this,"AUDIO","Tone generator unavailable",e);
         }
     }
 
     private void playGameTone(int type, int durationMs) {
         if (gameTone == null) return;
         try {
-            gameTone.startTone(type, durationMs);
+            if (!gameTone.startTone(type, durationMs)) {
+                SystemLogStore.record(this,"AUDIO","Tone playback rejected",null);
+            }
         } catch (RuntimeException e) {
             Log.w("GameActivity", "Could not play game sound", e);
-            releaseGameAudio();
+            SystemLogStore.record(this,"AUDIO","Tone playback failed",e);
+            releaseToneOnly();
         }
     }
 
     private void releaseGameAudio() {
         releaseVoice();
+        releaseToneOnly();
+    }
+
+    private void releaseToneOnly() {
         if (gameTone != null) {
             try {
                 gameTone.release();
@@ -384,6 +439,8 @@ public class GameActivity extends AppCompatActivity {
     private void returnToMenu() {
         refresh();
         saveSessionHistory(state == State.EXPIRED);
+        leavingSession=true;
+        SessionRecoveryStore.clear(this,sessionId);
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
@@ -393,6 +450,7 @@ public class GameActivity extends AppCompatActivity {
     @Override public void onBackPressed() { confirmEnd(); }
     @Override protected void onStart() {
         super.onStart();
+        if (isFinishing()) return;
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         prepareGameAudio();
         lastAudioState = null;
@@ -404,16 +462,29 @@ public class GameActivity extends AppCompatActivity {
     @Override protected void onStop() {
         foreground = false;
         handler.removeCallbacks(tick);
+        if (!leavingSession && !isFinishing()) {
+            if (state==State.ACTIVE) {
+                remainingMs=Math.max(0L,deadlineMs-SystemClock.elapsedRealtime());
+                deadlineMs=0;
+                if (remainingMs>0) { state=State.PAUSED; sessionPauses++; saveCheckpoint(true); }
+                else { state=State.EXPIRED; saveSessionHistory(true); if (sessionRecorded) SessionRecoveryStore.clear(this,sessionId); }
+            } else if (state==State.PRE_GAME) {
+                state=State.STANDBY; deadlineMs=0;
+            } else if (state==State.PAUSED) saveCheckpoint(true);
+        }
         releaseGameAudio();
         lastAudioState = null;
         super.onStop();
     }
     @Override protected void onSaveInstanceState(Bundle out) {
+        if (isFinishing()) { super.onSaveInstanceState(out); return; }
         refresh();
         out.putString("state", state.name()); out.putLong("remainingMs", remainingMs);
         out.putLong("deadlineMs", deadlineMs); out.putLong("preGameMs", preGameMs);
         out.putInt("delaySeconds", delaySeconds);
         out.putString("logId", sessionId);
+        out.putString("logName", sessionName);
+        out.putLong("logTotal", totalMs);
         out.putLong("logOpened", sessionOpenedAt);
         out.putInt("logPauses", sessionPauses);
         out.putBoolean("logPlayed", sessionPlayed);

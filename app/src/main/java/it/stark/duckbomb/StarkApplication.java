@@ -8,6 +8,12 @@ public class StarkApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
+        if (previous!=null) Thread.setDefaultUncaughtExceptionHandler((thread,error)-> {
+            try { SystemLogStore.record(this,"APPLICATION","Uncaught exception",error); }
+            catch (Throwable ignored) { /* preserve Android crash handling */ }
+            finally { previous.uncaughtException(thread,error); }
+        });
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityStarted(Activity a) {}

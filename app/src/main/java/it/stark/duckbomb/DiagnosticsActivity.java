@@ -28,6 +28,7 @@ import java.util.Set;
 
 public class DiagnosticsActivity extends AppCompatActivity {
     private static final String NA = "N/A";
+    private static final int EXPORT_LOGS = 801;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +36,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         enableFullscreen();
         findViewById(R.id.btnDiagnosticsBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnRefreshDiagnostics).setOnClickListener(v -> refreshDiagnostics());
+        findViewById(R.id.btnSystemLogs).setOnClickListener(v -> showLogs());
     }
 
     @Override protected void onResume() {
@@ -56,6 +58,58 @@ public class DiagnosticsActivity extends AppCompatActivity {
         long seconds = SystemClock.elapsedRealtime() / 1000;
         put(R.id.diagUptime, String.format(Locale.US, "%dd %02dh %02dm", seconds / 86400, (seconds / 3600) % 24, (seconds / 60) % 60));
         put(R.id.diagUpdated, "UPDATED " + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+    }
+
+    private void showLogs() {
+        String raw=SystemLogStore.read(this);
+        String[] lines=raw.split("\n");
+        StringBuilder preview=new StringBuilder();
+        for (int i=0;i<Math.min(lines.length,15);i++) {
+            if (i>0) preview.append("\n\n");
+            preview.append(lines[i]);
+        }
+        String message=raw.isEmpty()?"No diagnostic events recorded.":preview.toString();
+        if (lines.length>15) message+="\n\nExport to view all events.";
+        StarkDialog.builder(this,StarkDialog.Level.NORMAL,"SYSTEM LOGS")
+                .setMessage(message).setNegativeButton("CLOSE",null)
+                .setNeutralButton("CLEAR",(d,w)->confirmClearLogs())
+                .setPositiveButton("EXPORT",(d,w)->exportLogs()).show();
+    }
+
+    private void confirmClearLogs() {
+        StarkDialog.builder(this,StarkDialog.Level.WARNING,"CLEAR SYSTEM LOGS")
+                .setMessage("Delete all diagnostic events? Session history will not be affected.")
+                .setNegativeButton("CANCEL",null)
+                .setPositiveButton("CLEAR",(d,w)->{
+                    boolean ok=SystemLogStore.clear(this);
+                    StarkDialog.toast(this,ok?"System logs cleared":"Could not clear logs",
+                        android.widget.Toast.LENGTH_SHORT,ok?StarkDialog.Level.NORMAL:StarkDialog.Level.WARNING);
+                }).show();
+    }
+
+    private void exportLogs() {
+        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TITLE,"stark-system-logs.txt");
+        try { startActivityForResult(intent,EXPORT_LOGS); }
+        catch (android.content.ActivityNotFoundException e) {
+            StarkDialog.toast(this,"No file picker available",android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        if (requestCode!=EXPORT_LOGS || resultCode!=RESULT_OK || data==null || data.getData()==null) return;
+        try (java.io.OutputStream stream=getContentResolver().openOutputStream(data.getData(),"wt")) {
+            if (stream==null) throw new java.io.IOException("No output stream");
+            String content="STARK SYSTEMS / SYSTEM LOGS\n\n"+SystemLogStore.read(this)+"\n";
+            stream.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StarkDialog.toast(this,"System logs exported",android.widget.Toast.LENGTH_SHORT,StarkDialog.Level.NORMAL);
+        } catch (java.io.IOException | RuntimeException e) {
+            SystemLogStore.record(this,"EXPORT","Log export failed",e);
+            StarkDialog.toast(this,"Export failed",android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
+        }
     }
 
     private void battery() {

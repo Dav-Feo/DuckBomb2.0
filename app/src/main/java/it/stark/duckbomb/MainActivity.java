@@ -21,6 +21,28 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SessionLogActivity.class)));
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        SessionRecoveryStore.Entry entry = SessionRecoveryStore.read(this);
+        if (entry == null) { BatteryWarning.check(this, true); return; }
+        long seconds=(entry.remaining+999L)/1000L;
+        androidx.appcompat.app.AlertDialog dialog=StarkDialog.builder(this, StarkDialog.Level.CAUTION, "SESSION RECOVERY")
+                .setMessage("An interrupted local game session was found.\n" + entry.name + "\nSaved time: "
+                        + String.format(java.util.Locale.US,"%02d:%02d",seconds/60,seconds%60)
+                        + "\nThe session will open in STANDBY.")
+                .setNegativeButton("DISCARD", (d,w) -> {
+                    SessionRecoveryStore.clear(this,entry.id);
+                    SystemLogStore.record(this,"RECOVERY","Checkpoint discarded",null);
+                    BatteryWarning.check(this,true);
+                })
+                .setPositiveButton("RECOVER", (d,w) -> {
+                    Intent i=new Intent(this,GameActivity.class);
+                    i.putExtra("recoverSessionId",entry.id);
+                    startActivity(i);
+                }).show();
+        dialog.setCancelable(false);
+    }
+
     private void enableFullscreen() {
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY

@@ -79,12 +79,13 @@ public class SplashActivity extends AppCompatActivity {
     private void playWelcome() {
         try {
             welcomePlayer = MediaPlayer.create(this, R.raw.voice_welcome);
-            if (welcomePlayer == null) { voiceFinished = true; return; }
+            if (welcomePlayer == null) { SystemLogStore.record(this,"AUDIO","Welcome audio unavailable",null); voiceFinished = true; return; }
             welcomePlayer.setVolume(volume / 100f, volume / 100f);
             welcomePlayer.setOnCompletionListener(player -> {
                 if (welcomePlayer == player) finishVoice();
             });
             welcomePlayer.setOnErrorListener((player, what, extra) -> {
+                SystemLogStore.record(this,"AUDIO","Welcome decoder error "+what+" / "+extra,null);
                 if (welcomePlayer == player) finishVoice();
                 return true;
             });
@@ -94,6 +95,7 @@ public class SplashActivity extends AppCompatActivity {
             welcomePlayer.start();
         } catch (RuntimeException e) {
             Log.w("SplashActivity", "Welcome audio unavailable", e);
+            SystemLogStore.record(this,"AUDIO","Welcome audio unavailable",e);
             releaseWelcome();
             voiceFinished = true;
         }

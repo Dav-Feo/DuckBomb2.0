@@ -129,10 +129,12 @@ public class SettingsActivity extends AppCompatActivity {
             if (tone.startTone(ToneGenerator.TONE_PROP_BEEP, 160)) {
                 handler.postDelayed(this::releaseTone, 350);
             } else {
+                SystemLogStore.record(this,"AUDIO","Sound test rejected",null);
                 releaseTone();
                 StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
             }
         } catch (RuntimeException e) {
+            SystemLogStore.record(this,"AUDIO","Sound test failed",e);
             releaseTone();
             StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
         }
