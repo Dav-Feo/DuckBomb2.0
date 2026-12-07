@@ -15,6 +15,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, GameSetupActivity.class)));
         findViewById(R.id.btnSettings).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.btnDiagnostics).setOnClickListener(v ->
+                startActivity(new Intent(this, DiagnosticsActivity.class)));
     }
 
     private void enableFullscreen() {

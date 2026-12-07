@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="28dp" android:paddingEnd="28dp" android:paddingTop="16dp" android:paddingBottom="16dp" android:background="#0D1117">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        
+
+        <ImageView android:layout_width="80dp" android:layout_height="44dp" android:src="@drawable/stark_orbital" android:scaleType="fitCenter" android:contentDescription="ORBITAL logo"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
+            
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="STARK SYSTEMS" android:textSize="22sp" android:textColor="#FFFFFF" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FIELD TECHNOLOGY" android:textSize="11sp" android:textColor="#91AA78"/>
+            
+
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V2.0" android:textSize="13sp" android:textColor="#A6B0BA"/>
+        
+
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="5dp" android:layout_marginBottom="5dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEVICE DIAGNOSTICS" android:textSize="23sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false" android:clipToPadding="false">
+        
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="top">
+            
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:padding="12dp" android:layout_marginEnd="8dp">
+                
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HARDWARE STATUS" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="BATTERY" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagBattery"/>
+                    
+
+                </LinearLayout>
+                <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:id="@+id/diagBatteryBar" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0" android:progressTint="#91AA78" android:progressBackgroundTint="#30363D" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="BATTERY TEMP." android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagTemperature"/>
+                    
+
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="5dp" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="CPU" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagCpu"/>
+                    
+
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="RAM USED / TOTAL" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagRam"/>
+                    
+
+                </LinearLayout>
+                <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:id="@+id/diagRamBar" android:layout_width="match_parent" android:layout_height="5dp" android:max="100" android:progress="0" android:progressTint="#91AA78" android:progressBackgroundTint="#30363D" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="STORAGE FREE / TOTAL" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagStorage"/>
+                    
+
+                </LinearLayout>
+                
+
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:padding="12dp" android:layout_marginStart="8dp">
+                
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SYSTEM STATUS" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="WI-FI" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagWifi"/>
+                    
+
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="BLUETOOTH" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagBluetooth"/>
+                    
+
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="5dp" android:layout_marginBottom="5dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="AUDIO OUTPUTS" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagAudio"/>
+                    
+
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="ANDROID" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagAndroid"/>
+                    
+
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="DEVICE" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagModel"/>
+                    
+
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
+                    
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="UPTIME" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagUptime"/>
+                    
+
+                </LinearLayout>
+                
+
+            </LinearLayout>
+            
+
+        </LinearLayout>
+        
+
+    </ScrollView>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="5dp" android:layout_marginBottom="5dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        
+
+        <android.widget.Button android:id="@+id/btnDiagnosticsBack" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="BACK TO MENU" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
+        <android.widget.Button android:id="@+id/btnRefreshDiagnostics" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="REFRESH DIAGNOSTICS" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#35472D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
+        
+
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+        
+
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="STARK SYSTEMS © 2026" android:textSize="10sp" android:textColor="#FFFFFF" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UPDATED --:--:--" android:textSize="10sp" android:textColor="#91AA78" android:id="@+id/diagUpdated"/>
+        
+
+    </LinearLayout>
+
+</LinearLayout>
