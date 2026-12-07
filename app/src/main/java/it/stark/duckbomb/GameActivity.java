@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -42,7 +43,10 @@ public class GameActivity extends AppCompatActivity {
     private TextView timer, label, status, message, detail;
     private ProgressBar progress;
     private Button primary, end, delayValue, autoStart;
-    private View autoPanel;
+    private View autoPanel, keyboardPanel;
+    // Standalone keyboard UI preview; no game-state or hardware integration.
+    private final StringBuilder previewInput = new StringBuilder();
+    private TextView previewCode;
     private boolean foreground;
     private ToneGenerator gameTone;
     private int gameVolume;
@@ -125,6 +129,7 @@ public class GameActivity extends AppCompatActivity {
         primary = findViewById(R.id.btnGamePrimary);
         end = findViewById(R.id.btnEndSession);
         autoPanel = findViewById(R.id.autoPanel);
+        keyboardPanel = findViewById(R.id.keyboardPanel);
         delayValue = findViewById(R.id.btnDelayValue);
         autoStart = findViewById(R.id.btnAutoStart);
         primary.setOnClickListener(v -> primaryAction());
@@ -143,9 +148,49 @@ public class GameActivity extends AppCompatActivity {
             state = State.PRE_GAME;
             refresh();
         });
+        setupKeyboardPreview();
         setDelay(delaySeconds);
         enableFullscreen();
         refresh();
+    }
+
+    private void setupKeyboardPreview() {
+        previewCode = findViewById(R.id.txtPreviewCode);
+        ViewGroup keyboard = findViewById(R.id.keyboardPreview);
+        for (int i = 0; i < keyboard.getChildCount(); i++) {
+            ViewGroup row = (ViewGroup) keyboard.getChildAt(i);
+            for (int k = 0; k < row.getChildCount(); k++) {
+                View key = row.getChildAt(k);
+                if (!(key instanceof Button)) continue;
+                final String character = ((Button) key).getText().toString();
+                key.setOnClickListener(v -> {
+                    if (previewInput.length() < 6) {
+                        previewInput.append(character);
+                        updateKeyboardPreview();
+                    }
+                });
+            }
+        }
+        findViewById(R.id.btnPreviewClear).setOnClickListener(v -> {
+            previewInput.setLength(0);
+            updateKeyboardPreview();
+        });
+        findViewById(R.id.btnPreviewDelete).setOnClickListener(v -> {
+            if (previewInput.length() > 0) {
+                previewInput.deleteCharAt(previewInput.length() - 1);
+                updateKeyboardPreview();
+            }
+        });
+        updateKeyboardPreview();
+    }
+
+    private void updateKeyboardPreview() {
+        StringBuilder display = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            if (i > 0) display.append(' ');
+            display.append(i < previewInput.length() ? previewInput.charAt(i) : '–');
+        }
+        previewCode.setText(display.toString());
     }
 
     private void setDelay(int seconds) {
@@ -265,6 +310,8 @@ public class GameActivity extends AppCompatActivity {
         primary.setText(action);
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
+        // Presentation only: show the standalone keyboard preview during active play.
+        keyboardPanel.setVisibility(state == State.ACTIVE ? View.VISIBLE : View.GONE);
         end.setVisibility(state == State.EXPIRED ? View.GONE : View.VISIBLE);
         if (state == State.EXPIRED) {
             saveSessionHistory(true);
