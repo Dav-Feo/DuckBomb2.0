@@ -12,7 +12,6 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -108,14 +107,13 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void confirmReset() {
-        new AlertDialog.Builder(this)
-                .setTitle("RESET DEFAULTS")
+        StarkDialog.builder(this, StarkDialog.Level.CAUTION, "RESET DEFAULTS")
                 .setMessage("Reset display, audio and system preferences? Your saved game configuration will not be changed.")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("RESET", (dialog, which) -> {
                     prefs.edit().clear().apply();
                     loadValues();
-                    Toast.makeText(this, "Default settings restored", Toast.LENGTH_SHORT).show();
+                    StarkDialog.toast(this, "Default settings restored", Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
                 }).show();
     }
 
@@ -123,7 +121,7 @@ public class SettingsActivity extends AppCompatActivity {
         releaseTone();
         int value = volume.getProgress();
         if (value == 0) {
-            Toast.makeText(this, "App volume is muted", Toast.LENGTH_SHORT).show();
+            StarkDialog.toast(this, "App volume is muted", Toast.LENGTH_SHORT, StarkDialog.Level.CAUTION);
             return;
         }
         try {
@@ -132,11 +130,11 @@ public class SettingsActivity extends AppCompatActivity {
                 handler.postDelayed(this::releaseTone, 350);
             } else {
                 releaseTone();
-                Toast.makeText(this, "Sound test unavailable", Toast.LENGTH_SHORT).show();
+                StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
             }
         } catch (RuntimeException e) {
             releaseTone();
-            Toast.makeText(this, "Sound test unavailable", Toast.LENGTH_SHORT).show();
+            StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
         }
     }
 

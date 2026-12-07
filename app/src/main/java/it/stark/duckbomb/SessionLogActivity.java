@@ -10,7 +10,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -33,13 +32,11 @@ public class SessionLogActivity extends AppCompatActivity {
         completed = findViewById(R.id.sessionLogCompleted);
         early = findViewById(R.id.sessionLogEarly);
         findViewById(R.id.btnSessionLogBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnSessionLogClear).setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setTitle("CLEAR HISTORY")
+        findViewById(R.id.btnSessionLogClear).setOnClickListener(v -> StarkDialog.builder(this, StarkDialog.Level.WARNING, "CLEAR HISTORY")
                 .setMessage("Cancellare definitivamente tutte le sessioni salvate?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("CLEAR", (d, w) -> {
-                    if (!SessionLogStore.clear(this)) Toast.makeText(this,
-                            "Could not clear history", Toast.LENGTH_LONG).show();
+                    if (!SessionLogStore.clear(this)) StarkDialog.toast(this, "Could not clear history", Toast.LENGTH_LONG, StarkDialog.Level.WARNING);
                     render();
                 }).show());
         fullscreen();

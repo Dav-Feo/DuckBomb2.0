@@ -76,6 +76,7 @@ public class GameActivity extends AppCompatActivity {
         sessionOpenedAt = System.currentTimeMillis();
         totalMs = minutes * 60_000L;
         remainingMs = totalMs;
+        delaySeconds = Math.max(1, Math.min(3600, getIntent().getIntExtra("gameDelay", 60)));
         if (saved != null) {
             state = State.valueOf(saved.getString("state", State.STANDBY.name()));
             remainingMs = saved.getLong("remainingMs", totalMs);
@@ -134,8 +135,7 @@ public class GameActivity extends AppCompatActivity {
         input.setText(String.valueOf(delaySeconds));
         input.selectAll();
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Luce verde automatica")
+        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL, "Luce verde automatica")
                 .setMessage("Inserisci un ritardo da 1 a 3600 secondi.")
                 .setView(input).setNegativeButton("Annulla", null)
                 .setPositiveButton("Conferma", null).create();
@@ -152,7 +152,7 @@ public class GameActivity extends AppCompatActivity {
             if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(
                     WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         });
-        dialog.show();
+        StarkDialog.show(dialog, StarkDialog.Level.NORMAL);
     }
 
     private void primaryAction() {
@@ -368,7 +368,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void confirmEnd() {
         if (state == State.EXPIRED) { returnToMenu(); return; }
-        new AlertDialog.Builder(this).setTitle("END SESSION")
+        StarkDialog.builder(this, StarkDialog.Level.WARNING, "END SESSION")
                 .setMessage("Terminare la sessione di gioco?")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("END SESSION", (d, w) -> returnToMenu()).show();
