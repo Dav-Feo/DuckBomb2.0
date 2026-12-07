@@ -24,6 +24,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Local game session clock with multimedia feedback only. */
 public class GameActivity extends AppCompatActivity {
@@ -49,6 +50,11 @@ public class GameActivity extends AppCompatActivity {
     private boolean voiceEnabled;
     private State lastAudioState;
     private long lastAudioSecond = -1L;
+    // Local history metadata only; independent of the session clock and audio.
+    private String sessionId, sessionName;
+    private long sessionOpenedAt;
+    private int sessionPauses;
+    private boolean sessionPlayed, sessionRecorded;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -65,6 +71,9 @@ public class GameActivity extends AppCompatActivity {
         String operation = getIntent().getStringExtra("gameName");
         if (operation == null || operation.trim().isEmpty()) operation = "Operation 01";
         int minutes = Math.max(1, Math.min(180, getIntent().getIntExtra("gameDuration", 20)));
+        sessionName = operation;
+        sessionId = UUID.randomUUID().toString();
+        sessionOpenedAt = System.currentTimeMillis();
         totalMs = minutes * 60_000L;
         remainingMs = totalMs;
         if (saved != null) {
@@ -73,6 +82,11 @@ public class GameActivity extends AppCompatActivity {
             deadlineMs = saved.getLong("deadlineMs", 0L);
             preGameMs = saved.getLong("preGameMs", 0L);
             delaySeconds = saved.getInt("delaySeconds", 60);
+            sessionId = saved.getString("logId", sessionId);
+            sessionOpenedAt = saved.getLong("logOpened", sessionOpenedAt);
+            sessionPauses = saved.getInt("logPauses", 0);
+            sessionPlayed = saved.getBoolean("logPlayed", false);
+            sessionRecorded = saved.getBoolean("logRecorded", false);
         }
         ((TextView) findViewById(R.id.txtOperation)).setText(operation);
         timer = findViewById(R.id.txtGameTimer);
@@ -160,6 +174,7 @@ public class GameActivity extends AppCompatActivity {
                 remainingMs = Math.max(0, deadlineMs - now);
                 deadlineMs = 0;
                 state = remainingMs > 0 ? State.PAUSED : State.EXPIRED;
+                if (state == State.PAUSED) sessionPauses++;
                 break;
             case EXPIRED:
                 returnToMenu();
@@ -178,6 +193,9 @@ public class GameActivity extends AppCompatActivity {
         if (state == State.ACTIVE) {
             remainingMs = Math.max(0, deadlineMs - now);
             if (remainingMs == 0) state = State.EXPIRED;
+        }
+        if (state == State.ACTIVE || state == State.PAUSED || state == State.EXPIRED) {
+            sessionPlayed = true;
         }
         updateGameAudio();
         long shown = state == State.PRE_GAME ? Math.max(0, deadlineMs - now) : remainingMs;
@@ -222,6 +240,7 @@ public class GameActivity extends AppCompatActivity {
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
         end.setVisibility(state == State.EXPIRED ? View.GONE : View.VISIBLE);
+        if (state == State.EXPIRED) saveSessionHistory(true);
     }
 
     // Local audio cues; no hardware control.
@@ -234,7 +253,7 @@ public class GameActivity extends AppCompatActivity {
         lastAudioSecond = second;
 
         if (previous == State.ACTIVE && state == State.EXPIRED) {
-            releaseVoice();
+            playLocalAudio(R.raw.sfx_explosion);
             playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
             return;
         }
@@ -269,7 +288,13 @@ public class GameActivity extends AppCompatActivity {
         else if (second == 60L) resource = R.raw.voice_one_minute;
         else if (second == 30L) resource = R.raw.voice_thirty_seconds;
         else return false;
+        return playLocalAudio(resource);
+    }
+
+    // Play a packaged audio effect or voice clip through the media stream.
+    private boolean playLocalAudio(int resource) {
         releaseVoice();
+        if (gameVolume == 0) return false;
         try {
             if (gameTone != null) gameTone.stopTone();
             voicePlayer = MediaPlayer.create(this, resource);
@@ -285,7 +310,7 @@ public class GameActivity extends AppCompatActivity {
             voicePlayer.start();
             return true;
         } catch (RuntimeException e) {
-            Log.w("GameActivity", "Voice unavailable", e);
+            Log.w("GameActivity", "Local audio unavailable", e);
             releaseVoice();
             return false;
         }
@@ -349,7 +374,16 @@ public class GameActivity extends AppCompatActivity {
                 .setPositiveButton("END SESSION", (d, w) -> returnToMenu()).show();
     }
 
+    private void saveSessionHistory(boolean completed) {
+        if (!sessionPlayed || sessionRecorded) return;
+        long played = Math.max(0L, Math.min(totalMs, totalMs - remainingMs));
+        sessionRecorded = SessionLogStore.record(this, sessionId, sessionName,
+                sessionOpenedAt, totalMs, played, sessionPauses, completed);
+    }
+
     private void returnToMenu() {
+        refresh();
+        saveSessionHistory(state == State.EXPIRED);
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
@@ -378,7 +412,13 @@ public class GameActivity extends AppCompatActivity {
         refresh();
         out.putString("state", state.name()); out.putLong("remainingMs", remainingMs);
         out.putLong("deadlineMs", deadlineMs); out.putLong("preGameMs", preGameMs);
-        out.putInt("delaySeconds", delaySeconds); super.onSaveInstanceState(out);
+        out.putInt("delaySeconds", delaySeconds);
+        out.putString("logId", sessionId);
+        out.putLong("logOpened", sessionOpenedAt);
+        out.putInt("logPauses", sessionPauses);
+        out.putBoolean("logPlayed", sessionPlayed);
+        out.putBoolean("logRecorded", sessionRecorded);
+        super.onSaveInstanceState(out);
     }
     private void enableFullscreen() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());

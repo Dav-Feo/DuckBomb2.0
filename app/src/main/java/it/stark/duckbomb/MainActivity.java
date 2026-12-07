@@ -17,6 +17,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.btnDiagnostics).setOnClickListener(v ->
                 startActivity(new Intent(this, DiagnosticsActivity.class)));
+        findViewById(R.id.btnSessionLog).setOnClickListener(v ->
+                startActivity(new Intent(this, SessionLogActivity.class)));
     }
 
     private void enableFullscreen() {
