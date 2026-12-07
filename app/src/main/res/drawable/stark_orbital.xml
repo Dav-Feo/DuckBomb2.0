@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="160dp"
+    android:viewportWidth="300"
+    android:viewportHeight="160">
+
+    <!-- Cerchio orbitale -->
+    <path
+        android:strokeColor="#91AA78"
+        android:strokeWidth="1.5"
+        android:strokeAlpha="0.4"
+        android:pathData="M150,17 A63,63 0,1 1,150,143 A63,63 0,1 1,150,17 Z" />
+
+    <!-- Simbolo aerospaziale -->
+    <path
+        android:fillColor="#91AA78"
+        android:pathData="M95,134 L150,21 L205,134 L178,134 L150,64 L122,134 Z" />
+
+    <!-- Orbita inclinata -->
+    <group
+        android:pivotX="150"
+        android:pivotY="80"
+        android:rotation="-32">
+
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3"
+            android:pathData="M33,80 A117,28 0,1 1,267,80 A117,28 0,1 1,33,80 Z" />
+
+    </group>
+
+    <!-- Satellite -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M237,23 A5,5 0,1 1,247,23 A5,5 0,1 1,237,23 Z" />
+
+</vector>

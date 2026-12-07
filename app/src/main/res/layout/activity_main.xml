@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1117">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="0dp"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:background="@drawable/menu_rounded"
+        android:backgroundTint="#0D1117">
+
+        <!-- ========================== -->
+        <!-- HEADER - STARK SYSTEMS     -->
+        <!-- ========================== -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:paddingBottom="18dp">
+
+
+            <TextView
+                android:id="@+id/txtBrand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="STARK"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.30"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SYSTEMS"
+                android:textColor="#91AA78"
+                android:textSize="36sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.30"
+                android:includeFontPadding="false"
+                android:layout_marginTop="4dp" />
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="FIELD TECHNOLOGY"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:layout_marginTop="6dp" />
+
+        </LinearLayout>
+
+        <!-- Separatore superiore -->
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#35472D" />
+
+        <!-- ========================== -->
+        <!-- CORPO CENTRALE             -->
+        <!-- ========================== -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- ====================== -->
+            <!-- COLONNA SINISTRA       -->
+            <!-- ====================== -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/txtTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DUCK BOMB"
+                    android:textColor="#FFFFFF"
+                    android:textSize="30sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="VERSION 2.0"
+                    android:textColor="#91AA78"
+                    android:textSize="19sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="6dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AIRSOFT GAME SYSTEM"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:layout_marginTop="6dp" />
+
+                <!-- CREDITI DEI CREATORI -->
+
+                <View
+                    android:layout_width="120dp"
+                    android:layout_height="1dp"
+                    android:background="#35472D"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DESIGNED &amp; DEVELOPED BY"
+                    android:textColor="#8B949E"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.10" />
+
+                <TextView
+                    android:id="@+id/txtCreators"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="STARK &amp; BRAMBO"
+                    android:textColor="#FFFFFF"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    android:layout_marginTop="6dp" />
+
+            </LinearLayout>
+
+            <!-- ====================== -->
+            <!-- COLONNA DESTRA         -->
+            <!-- ====================== -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_marginStart="16dp">
+
+                <!-- NEW GAME -->
+
+                <android.widget.Button
+                    android:id="@+id/btnNewGame"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/menu_rounded"
+                    android:backgroundTint="#35472D"
+                    android:text="NEW GAME"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0"
+                    android:minHeight="0dp"
+                    android:padding="4dp" />
+
+                <!-- SETTINGS -->
+
+                <android.widget.Button
+                    android:id="@+id/btnSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/menu_rounded"
+                    android:backgroundTint="#21262D"
+                    android:text="SETTINGS"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:letterSpacing="0"
+                    android:minHeight="0dp"
+                    android:padding="4dp" />
+
+                <!-- DEVICE DIAGNOSTICS -->
+
+                <android.widget.Button
+                    android:id="@+id/btnDiagnostics"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/menu_rounded"
+                    android:backgroundTint="#21262D"
+                    android:text="DEVICE DIAGNOSTICS"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:letterSpacing="0"
+                    android:minHeight="0dp"
+                    android:padding="4dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Separatore inferiore -->
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#30363D" />
+
+        <!-- ========================== -->
+        <!-- FOOTER                     -->
+        <!-- ========================== -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="16dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="STARK SYSTEMS © 2026"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="● SYSTEM READY"
+                android:textColor="#91AA78"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>
