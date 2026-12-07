@@ -1,308 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#0D1117"
-    android:paddingStart="28dp"
-    android:paddingEnd="28dp"
-    android:paddingTop="20dp"
-    android:paddingBottom="20dp"
-    android:focusable="true"
-    android:focusableInTouchMode="true">
-
-    <!-- HEADER -->
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="10dp">
-
-        <ImageView
-            android:layout_width="80dp"
-            android:layout_height="50dp"
-            android:src="@drawable/stark_orbital"
-            android:scaleType="fitCenter"
-            android:contentDescription="Orbital Logo" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="10dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="STARK SYSTEMS"
-                android:textColor="#FFFFFF"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="FIELD TECHNOLOGY"
-                android:textColor="#91AA78"
-                android:textSize="12sp" />
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:id="@+id/main" android:background="#0D1117" android:paddingStart="28dp" android:paddingEnd="28dp" android:paddingTop="20dp" android:paddingBottom="20dp" android:focusable="true" android:focusableInTouchMode="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="72dp" android:layout_height="42dp" android:src="@drawable/stark_orbital" android:scaleType="fitCenter" android:contentDescription="Orbital logo" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="STARK SYSTEMS" android:textSize="22sp" android:textColor="#FFFFFF" android:textStyle="bold" android:letterSpacing="0.06" android:includeFontPadding="false" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FIELD TECHNOLOGY" android:textSize="11sp" android:textColor="#91AA78" android:includeFontPadding="false" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="V2.0"
-            android:textColor="#8B949E"
-            android:textSize="14sp" />
-
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V2.0" android:textSize="12sp" android:textColor="#8B949E" android:gravity="end" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#35472D" />
-
-    <!-- TITOLO -->
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="GAME CONFIGURATION"
-        android:textColor="#FFFFFF"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginTop="12dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="CONFIGURE YOUR GAME SESSION"
-        android:textColor="#8B949E"
-        android:textSize="11sp"
-        android:letterSpacing="0.08"
-        android:layout_marginTop="3dp"
-        android:layout_marginBottom="14dp" />
-
-    <!-- CORPO CENTRALE -->
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="false"
-        android:clipToPadding="false">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="top"
-            android:paddingBottom="12dp">
-
-            <!-- COLONNA SINISTRA -->
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="GAME NAME"
-                    android:textColor="#91AA78"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/editGameName"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="14dp"
-                    android:background="@drawable/menu_rounded"
-                    android:backgroundTint="#21262D"
-                    android:textColor="#FFFFFF"
-                    android:textSize="17sp"
-                    android:hint="Operation 01"
-                    android:textColorHint="#8B949E"
-                    android:inputType="textCapSentences"
-                    android:singleLine="true"
-                    android:padding="12dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="GAME DURATION (MINUTES)"
-                    android:textColor="#91AA78"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/editGameDuration"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/menu_rounded"
-                    android:backgroundTint="#21262D"
-                    android:textColor="#FFFFFF"
-                    android:textSize="20sp"
-                    android:inputType="number"
-                    android:maxLength="3"
-                    android:singleLine="true"
-                    android:padding="12dp" />
-
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#35472D" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GAME CONFIGURATION" android:textSize="24sp" android:textColor="#FFFFFF" android:textStyle="bold" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CONFIGURE YOUR GAME SESSION" android:textSize="11sp" android:textColor="#8B949E" android:layout_marginBottom="12dp" android:letterSpacing="0.08" />
+    <ScrollView android:id="@+id/setupScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="top" android:paddingBottom="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GAME NAME" android:textSize="13sp" android:textColor="#91AA78" android:textStyle="bold" />
+                <EditText android:id="@+id/editGameName" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:layout_marginBottom="12dp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:textColor="#FFFFFF" android:textColorHint="#8B949E" android:textSize="17sp" android:hint="Operation 01" android:inputType="textCapSentences" android:singleLine="true" android:padding="12dp" android:maxLength="60" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GAME DURATION (MINUTES)" android:textSize="13sp" android:textColor="#91AA78" android:textStyle="bold" />
+                <EditText android:id="@+id/editGameDuration" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:layout_marginBottom="12dp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:textColor="#FFFFFF" android:textColorHint="#8B949E" android:textSize="20sp" android:hint="20" android:inputType="number" android:singleLine="true" android:padding="12dp" android:maxLength="3" />
             </LinearLayout>
-
-            <!-- COLONNA DESTRA -->
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="24dp"
-                android:orientation="vertical"
-                android:padding="14dp"
-                android:background="@drawable/menu_rounded"
-                android:backgroundTint="#21262D">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SESSION INFORMATION"
-                    android:textColor="#91AA78"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="12dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DEVICE"
-                    android:textColor="#8B949E"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DUCK BOMB 2.0"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:layout_marginBottom="10dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="GAME MODE"
-                    android:textColor="#8B949E"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AIRSOFT SIMULATION"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:layout_marginBottom="10dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CONNECTION"
-                    android:textColor="#8B949E"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="● OFFLINE"
-                    android:textColor="#8B949E"
-                    android:textSize="14sp" />
-
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="24dp" android:padding="14dp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SESSION INFORMATION" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="10dp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEVICE" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DUCK BOMB 2.0" android:textSize="14sp" android:textColor="#FFFFFF" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GAME MODE" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AIRSOFT SIMULATION" android:textSize="14sp" android:textColor="#FFFFFF" android:layout_marginBottom="8dp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CONNECTION" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● OFFLINE" android:textSize="14sp" android:textColor="#8B949E" android:layout_marginBottom="8dp" />
             </LinearLayout>
-
         </LinearLayout>
-
     </ScrollView>
-
-    <!-- SEPARATORE -->
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#35472D" />
-
-    <!-- PULSANTI -->
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="12dp">
-
-        <android.widget.Button
-            android:id="@+id/btnBack"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/menu_rounded"
-            android:backgroundTint="#21262D"
-            android:text="BACK TO MENU"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:letterSpacing="0"
-            android:minHeight="0dp" />
-
-        <android.widget.Button
-            android:id="@+id/btnSave"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/menu_rounded"
-            android:backgroundTint="#35472D"
-            android:text="SAVE CONFIGURATION"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:letterSpacing="0"
-            android:minHeight="0dp" />
-
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#35472D" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <android.widget.Button android:id="@+id/btnBack" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:text="BACK TO MENU" android:textColor="#FFFFFF" android:textSize="14sp" android:minHeight="0dp" android:minWidth="0dp" android:padding="4dp" android:letterSpacing="0" android:layout_marginEnd="8dp" />
+        <android.widget.Button android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:text="SAVE CONFIGURATION" android:textColor="#FFFFFF" android:textSize="13sp" android:minHeight="0dp" android:minWidth="0dp" android:padding="4dp" android:letterSpacing="0" android:layout_marginEnd="8dp" />
+        <android.widget.Button android:id="@+id/btnPrepare" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#35472D" android:text="PREPARE GAME" android:textColor="#FFFFFF" android:textSize="14sp" android:minHeight="0dp" android:minWidth="0dp" android:padding="4dp" android:letterSpacing="0" android:textStyle="bold" />
     </LinearLayout>
-
-    <!-- FOOTER -->
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginTop="12dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="STARK SYSTEMS © 2026"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/txtSetupStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="CONFIGURATION MODE"
-            android:textColor="#91AA78"
-            android:textSize="11sp" />
-
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="STARK SYSTEMS © 2026" android:textSize="10sp" android:textColor="#8B949E" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CONFIGURATION MODE" android:textSize="10sp" android:textColor="#91AA78" android:id="@+id/txtSetupStatus" />
     </LinearLayout>
-
 </LinearLayout>
