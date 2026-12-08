@@ -21,8 +21,11 @@ public final class SessionLogStore {
         public final long openedAt, plannedMs, playedMs;
         public final int pauses;
         public final boolean completed;
+        public final String mode, outcome;
         Entry(String id, String name, long openedAt, long plannedMs, long playedMs,
-              int pauses, boolean completed) {
+              int pauses, boolean completed, String mode, String outcome) {
+            this.outcome = outcome;
+            this.mode = mode;
             this.id = id; this.name = name; this.openedAt = openedAt;
             this.plannedMs = plannedMs; this.playedMs = playedMs;
             this.pauses = pauses; this.completed = completed;
@@ -40,14 +43,20 @@ public final class SessionLogStore {
             JSONObject row = data.getJSONObject(i);
             entries.add(new Entry(row.getString("id"), row.getString("name"),
                     row.getLong("openedAt"), row.getLong("plannedMs"),
-                    row.getLong("playedMs"), row.getInt("pauses"), row.getBoolean("completed")));
+                    row.getLong("playedMs"), row.getInt("pauses"), row.getBoolean("completed"),
+                    row.optString("gameMode", "LEGACY"), row.optString("outcome", "")));
         }
         Collections.sort(entries, (a, b) -> Long.compare(b.openedAt, a.openedAt));
         return entries;
     }
 
     public static synchronized boolean record(Context context, String id, String name,
-            long openedAt, long plannedMs, long playedMs, int pauses, boolean completed) {
+            long openedAt, long plannedMs, long playedMs, int pauses, boolean completed, GameMode mode) {
+        return record(context, id, name, openedAt, plannedMs, playedMs, pauses, completed, mode, "");
+    }
+
+    public static synchronized boolean record(Context context, String id, String name,
+            long openedAt, long plannedMs, long playedMs, int pauses, boolean completed, GameMode mode, String outcome) {
         try {
             JSONArray previous = new JSONArray(prefs(context).getString(KEY, "[]"));
             JSONArray next = new JSONArray();
@@ -55,6 +64,8 @@ public final class SessionLogStore {
             row.put("id", id); row.put("name", name); row.put("openedAt", openedAt);
             row.put("plannedMs", plannedMs); row.put("playedMs", playedMs);
             row.put("pauses", pauses); row.put("completed", completed);
+            row.put("gameMode", mode.name());
+            row.put("outcome", outcome);
             next.put(row);
             for (int i = 0; i < previous.length() && next.length() < LIMIT; i++) {
                 JSONObject old = previous.getJSONObject(i);

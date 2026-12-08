@@ -11,7 +11,7 @@
         </LinearLayout>
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#35472D" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" />
         <!-- Two-column layout; the terminal is a standalone UI preview. -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <LinearLayout android:id="@+id/gameBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
             <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:layout_weight="9" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CURRENT OPERATION" android:textSize="11sp" android:textColor="#8B949E" android:letterSpacing="0.1" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Operation 01" android:textSize="22sp" android:textColor="#FFFFFF" android:id="@+id/txtOperation" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
@@ -94,9 +94,9 @@
 
                 <android.widget.Button android:id="@+id/btnPreviewSubmit" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:background="@drawable/menu_rounded" android:backgroundTint="#35472D" android:text="SUBMIT" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" android:minHeight="0dp" android:minWidth="0dp" android:padding="0dp" android:enabled="false" android:alpha="0.55" />
 
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="UI PREVIEW / SUBMIT DISABLED" android:textSize="10sp" android:textColor="#8B949E" android:gravity="center" />
             </LinearLayout>
         </LinearLayout>
+        <include android:id="@+id/resultPanel" layout="@layout/view_mission_failed" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/autoPanel" android:padding="8dp" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:layout_marginTop="6dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LUCE VERDE AUTOMATICA" android:textSize="12sp" android:textColor="#E5BA68" android:textStyle="bold" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">

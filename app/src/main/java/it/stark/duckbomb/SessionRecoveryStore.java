@@ -12,7 +12,9 @@ public final class SessionRecoveryStore {
         public final String id, name;
         public final long total, remaining, opened;
         public final int pauses, delay;
-        private Entry(String id, String name, long total, long remaining, long opened, int pauses, int delay) {
+        public final GameMode mode;
+        private Entry(String id, String name, long total, long remaining, long opened, int pauses, int delay, GameMode mode) {
+            this.mode=mode;
             this.id=id; this.name=name; this.total=total; this.remaining=remaining;
             this.opened=opened; this.pauses=pauses; this.delay=delay;
         }
@@ -23,13 +25,14 @@ public final class SessionRecoveryStore {
         long total=p.getLong("total", 0), remaining=p.getLong("remaining", 0);
         if (id.isEmpty() || total<60000 || total>10800000 || remaining<=0 || remaining>total) return null;
         return new Entry(id,p.getString("name","Operation 01"),total,remaining,p.getLong("opened",0),
-                Math.max(0,p.getInt("pauses",0)),Math.max(1,Math.min(3600,p.getInt("delay",60))));
+                Math.max(0,p.getInt("pauses",0)),Math.max(1,Math.min(3600,p.getInt("delay",60))),
+                GameMode.from(p.getString("gameMode","STANDARD")));
     }
     public static synchronized boolean save(Context c, String id, String name, long total, long remaining,
-            long opened, int pauses, int delay) {
+            long opened, int pauses, int delay, GameMode mode) {
         return prefs(c).edit().putString("id",id).putString("name",name).putLong("total",total)
                 .putLong("remaining",remaining).putLong("opened",opened).putInt("pauses",pauses)
-                .putInt("delay",delay).commit();
+                .putInt("delay",delay).putString("gameMode",mode.name()).commit();
     }
     public static synchronized void clear(Context c, String id) {
         SharedPreferences p=prefs(c);

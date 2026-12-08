@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /** Local game session clock with multimedia feedback only. */
 public class GameActivity extends AppCompatActivity {
-    private enum State { STANDBY, PRE_GAME, ACTIVE, PAUSED, EXPIRED }
+    private enum State { STANDBY, PRE_GAME, ACTIVE, PAUSED, EXPIRED, SUCCESS, INCORRECT }
     private static final int WHITE = Color.WHITE;
     private static final int GREEN = Color.rgb(145, 170, 120);
     private static final int AMBER = Color.rgb(229, 186, 104);
@@ -37,16 +37,19 @@ public class GameActivity extends AppCompatActivity {
     private static final int RED = Color.rgb(255, 53, 53);
     private static final int RED_DIM = Color.rgb(195, 40, 40);
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Object successAudioToken = new Object();
     private State state = State.STANDBY;
     private long totalMs, remainingMs, deadlineMs, preGameMs;
     private int delaySeconds = 60;
     private TextView timer, label, status, message, detail;
     private ProgressBar progress;
     private Button primary, end, delayValue, autoStart;
-    private View autoPanel, keyboardPanel;
-    // Standalone keyboard UI preview; no game-state or hardware integration.
+    private View autoPanel, keyboardPanel, gameBody, resultPanel;
+    private TextView resultOperation, resultDuration, resultPlayed, resultPauses;
+    // Local software-only training puzzle.
     private final StringBuilder previewInput = new StringBuilder();
     private TextView previewCode;
+    private Button submit;
     private boolean foreground;
     private ToneGenerator gameTone;
     private int gameVolume;
@@ -56,6 +59,7 @@ public class GameActivity extends AppCompatActivity {
     private long lastAudioSecond = -1L;
     // Local history metadata only; independent of the session clock and audio.
     private String sessionId, sessionName;
+    private GameMode gameMode = GameMode.STANDARD;
     private long sessionOpenedAt;
     private int sessionPauses;
     private boolean sessionPlayed, sessionRecorded;
@@ -84,6 +88,7 @@ public class GameActivity extends AppCompatActivity {
         if (operation == null || operation.trim().isEmpty()) operation = "Operation 01";
         int minutes = Math.max(1, Math.min(180, getIntent().getIntExtra("gameDuration", 20)));
         sessionName = operation;
+        gameMode = GameMode.from(getIntent().getStringExtra("gameMode"));
         sessionId = UUID.randomUUID().toString();
         sessionOpenedAt = System.currentTimeMillis();
         totalMs = minutes * 60_000L;
@@ -91,6 +96,7 @@ public class GameActivity extends AppCompatActivity {
         delaySeconds = Math.max(1, Math.min(3600, getIntent().getIntExtra("gameDelay", 60)));
         if (saved != null) {
             sessionName = saved.getString("logName", sessionName);
+            gameMode = GameMode.from(saved.getString("gameMode", gameMode.name()));
             operation = sessionName;
             totalMs = saved.getLong("logTotal", totalMs);
             state = State.valueOf(saved.getString("state", State.STANDBY.name()));
@@ -110,6 +116,7 @@ public class GameActivity extends AppCompatActivity {
                 operation=entry.name; sessionName=entry.name; sessionId=entry.id;
                 sessionOpenedAt=entry.opened; totalMs=entry.total; remainingMs=entry.remaining;
                 sessionPauses=entry.pauses; delaySeconds=entry.delay; sessionPlayed=true;
+                gameMode=entry.mode;
                 deadlineMs=0; state=State.PAUSED;
                 SystemLogStore.record(this,"RECOVERY","Session restored in standby",null);
             } else {
@@ -130,6 +137,12 @@ public class GameActivity extends AppCompatActivity {
         end = findViewById(R.id.btnEndSession);
         autoPanel = findViewById(R.id.autoPanel);
         keyboardPanel = findViewById(R.id.keyboardPanel);
+        gameBody = findViewById(R.id.gameBody);
+        resultPanel = findViewById(R.id.resultPanel);
+        resultOperation = resultPanel.findViewById(R.id.resultOperation);
+        resultDuration = resultPanel.findViewById(R.id.resultDuration);
+        resultPlayed = resultPanel.findViewById(R.id.resultPlayed);
+        resultPauses = resultPanel.findViewById(R.id.resultPauses);
         delayValue = findViewById(R.id.btnDelayValue);
         autoStart = findViewById(R.id.btnAutoStart);
         primary.setOnClickListener(v -> primaryAction());
@@ -156,6 +169,8 @@ public class GameActivity extends AppCompatActivity {
 
     private void setupKeyboardPreview() {
         previewCode = findViewById(R.id.txtPreviewCode);
+        submit = findViewById(R.id.btnPreviewSubmit);
+        submit.setOnClickListener(v -> submitTrainingAnswer());
         ViewGroup keyboard = findViewById(R.id.keyboardPreview);
         for (int i = 0; i < keyboard.getChildCount(); i++) {
             ViewGroup row = (ViewGroup) keyboard.getChildAt(i);
@@ -191,6 +206,28 @@ public class GameActivity extends AppCompatActivity {
             display.append(i < previewInput.length() ? previewInput.charAt(i) : '–');
         }
         previewCode.setText(display.toString());
+        updateSubmit();
+    }
+
+    private void updateSubmit() {
+        boolean enabled = state == State.ACTIVE && gameMode == GameMode.TRAINING
+                && previewInput.length() == 6;
+        submit.setEnabled(enabled);
+        submit.setAlpha(enabled ? 1f : 0.55f);
+    }
+
+    private boolean isResult() {
+        return state == State.EXPIRED || state == State.SUCCESS || state == State.INCORRECT;
+    }
+
+    private void submitTrainingAnswer() {
+        refresh(); // Deadline takes priority over a late answer.
+        if (state != State.ACTIVE || gameMode != GameMode.TRAINING
+                || previewInput.length() != 6) return;
+        boolean correct = "STARK1".contentEquals(previewInput);
+        deadlineMs = 0L;
+        state = correct ? State.SUCCESS : State.INCORRECT;
+        refresh();
     }
 
     private void setDelay(int seconds) {
@@ -247,6 +284,8 @@ public class GameActivity extends AppCompatActivity {
                 state = remainingMs > 0 ? State.PAUSED : State.EXPIRED;
                 if (state == State.PAUSED) sessionPauses++;
                 break;
+            case SUCCESS:
+            case INCORRECT:
             case EXPIRED:
                 returnToMenu();
                 return;
@@ -265,7 +304,7 @@ public class GameActivity extends AppCompatActivity {
             remainingMs = Math.max(0, deadlineMs - now);
             if (remainingMs == 0) state = State.EXPIRED;
         }
-        if (state == State.ACTIVE || state == State.PAUSED || state == State.EXPIRED) {
+        if (state == State.ACTIVE || state == State.PAUSED || isResult()) {
             sessionPlayed = true;
         }
         updateGameAudio();
@@ -287,6 +326,12 @@ public class GameActivity extends AppCompatActivity {
                 break;
             case PAUSED:
                 color = BLUE; stateLabel = "STANDBY"; hint = "GAME ON STANDBY"; break;
+            case SUCCESS:
+                color = GREEN; stateLabel = "SUCCESS"; hint = "OBJECTIVE COMPLETED";
+                action = "BACK TO MENU"; break;
+            case INCORRECT:
+                color = RED; stateLabel = "FAILED"; hint = "INCORRECT CODE";
+                action = "BACK TO MENU"; break;
             case EXPIRED:
                 color = RED; stateLabel = "EXPIRED"; hint = "TIME EXPIRED";
                 action = "BACK TO MENU"; actionColor = Color.rgb(33, 38, 45); break;
@@ -301,8 +346,9 @@ public class GameActivity extends AppCompatActivity {
         status.setTextColor(state == State.STANDBY ? AMBER : color);
         message.setText(hint);
         message.setTextColor(state == State.STANDBY ? AMBER : color);
-        detail.setText(state == State.PRE_GAME ? "GAME DURATION: " + formatTime(remainingMs)
-                : "AIRSOFT SIMULATION  /  LOCAL SESSION");
+        detail.setText(state == State.PRE_GAME
+                ? "GAME MODE: " + gameMode.name() + "  /  GAME DURATION: " + formatTime(remainingMs)
+                : "AIRSOFT SIMULATION  /  GAME MODE: " + gameMode.name());
         long denominator = state == State.PRE_GAME ? preGameMs : totalMs;
         progress.setProgress((int) Math.max(0, Math.min(1000,
                 Math.round(1000.0 * shown / Math.max(1L, denominator)))));
@@ -310,15 +356,59 @@ public class GameActivity extends AppCompatActivity {
         primary.setText(action);
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
-        // Presentation only: show the standalone keyboard preview during active play.
+        // The local keyboard is visible only during active play.
         keyboardPanel.setVisibility(state == State.ACTIVE ? View.VISIBLE : View.GONE);
-        end.setVisibility(state == State.EXPIRED ? View.GONE : View.VISIBLE);
-        if (state == State.EXPIRED) {
+        end.setVisibility(isResult() ? View.GONE : View.VISIBLE);
+        updateSubmit();
+        renderResultPanel();
+        if (isResult()) {
             saveSessionHistory(true);
             if (sessionRecorded) SessionRecoveryStore.clear(this,sessionId);
         } else if (sessionPlayed && !leavingSession && foreground) {
             saveCheckpoint(false);
         }
+    }
+
+    // Display the result of the local software puzzle or elapsed session.
+    private void renderResultPanel() {
+        boolean showResult = isResult();
+        if (!showResult) {
+            gameBody.setVisibility(View.VISIBLE);
+            resultPanel.setVisibility(View.GONE);
+            return;
+        }
+        boolean success = state == State.SUCCESS;
+        int accent = success ? GREEN : Color.rgb(255, 102, 102);
+        int dark = success ? Color.rgb(38, 50, 37) : Color.rgb(57, 34, 34);
+        primary.setBackgroundTintList(ColorStateList.valueOf(success
+                ? Color.rgb(53, 71, 45) : Color.rgb(99, 44, 44)));
+        if (resultPanel.getVisibility() == View.VISIBLE) return;
+        TextView heading = resultPanel.findViewById(R.id.resultHeading);
+        TextView symbol = resultPanel.findViewById(R.id.resultSymbol);
+        TextView title = resultPanel.findViewById(R.id.resultTitle);
+        TextView reason = resultPanel.findViewById(R.id.resultReason);
+        TextView time = resultPanel.findViewById(R.id.resultTime);
+        heading.setTextColor(accent);
+        symbol.setText(success ? "✓" : "×");
+        symbol.setTextColor(accent);
+        symbol.setBackgroundTintList(ColorStateList.valueOf(dark));
+        title.setText(success ? "MISSION SUCCESS" : "MISSION FAILED");
+        title.setTextColor(accent);
+        reason.setText(success ? "OBJECTIVE COMPLETED" : state == State.INCORRECT
+                ? "INCORRECT CODE" : "TIME EXPIRED");
+        reason.setTextColor(accent);
+        time.setText(formatTime(remainingMs));
+        time.setTextColor(accent);
+        resultPanel.findViewById(R.id.resultAccent).setBackgroundColor(accent);
+        resultPanel.findViewById(R.id.resultSeparator).setBackgroundColor(dark);
+        resultOperation.setText(sessionName);
+        resultDuration.setText(formatTime(totalMs));
+        resultPlayed.setText(formatTime(Math.max(0L, Math.min(totalMs, totalMs - remainingMs))));
+        resultPauses.setText(String.valueOf(sessionPauses));
+        gameBody.setVisibility(View.GONE);
+        resultPanel.setAlpha(0f);
+        resultPanel.setVisibility(View.VISIBLE);
+        resultPanel.animate().alpha(1f).setDuration(350L).start();
     }
 
     private void saveCheckpoint(boolean force) {
@@ -327,7 +417,7 @@ public class GameActivity extends AppCompatActivity {
         long now=SystemClock.elapsedRealtime();
         if (!force && checkpointState==state && (state==State.PAUSED || now-lastCheckpoint<5000L)) return;
         lastCheckpoint=now; checkpointState=state;
-        if (!SessionRecoveryStore.save(this,sessionId,sessionName,totalMs,remainingMs,sessionOpenedAt,sessionPauses,delaySeconds)) {
+        if (!SessionRecoveryStore.save(this,sessionId,sessionName,totalMs,remainingMs,sessionOpenedAt,sessionPauses,delaySeconds,gameMode)) {
             SystemLogStore.record(this,"RECOVERY","Checkpoint write failed",null);
         }
     }
@@ -341,9 +431,13 @@ public class GameActivity extends AppCompatActivity {
         lastAudioState = state;
         lastAudioSecond = second;
 
-        if (previous == State.ACTIVE && state == State.EXPIRED) {
+        if (previous == State.ACTIVE && (state == State.EXPIRED || state == State.INCORRECT)) {
             playLocalAudio(R.raw.sfx_explosion);
             playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
+            return;
+        }
+        if (previous == State.ACTIVE && state == State.SUCCESS) {
+            playSuccessBeeps();
             return;
         }
         if (state != State.ACTIVE) {
@@ -444,7 +538,23 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
+    private void playSuccessBeeps() {
+        handler.removeCallbacksAndMessages(successAudioToken);
+        releaseVoice();
+        if (gameTone == null) return;
+        gameTone.stopTone();
+        long start = SystemClock.uptimeMillis();
+        for (int i = 0; i < 7; i++) {
+            handler.postAtTime(() -> {
+                if (foreground && state == State.SUCCESS && !leavingSession) {
+                    playGameTone(ToneGenerator.TONE_DTMF_2, 200);
+                }
+            }, successAudioToken, start + i * 300L);
+        }
+    }
+
     private void releaseGameAudio() {
+        handler.removeCallbacksAndMessages(successAudioToken);
         releaseVoice();
         releaseToneOnly();
     }
@@ -469,7 +579,7 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void confirmEnd() {
-        if (state == State.EXPIRED) { returnToMenu(); return; }
+        if (isResult()) { returnToMenu(); return; }
         StarkDialog.builder(this, StarkDialog.Level.WARNING, "END SESSION")
                 .setMessage("Terminare la sessione di gioco?")
                 .setNegativeButton("CANCEL", null)
@@ -480,12 +590,13 @@ public class GameActivity extends AppCompatActivity {
         if (!sessionPlayed || sessionRecorded) return;
         long played = Math.max(0L, Math.min(totalMs, totalMs - remainingMs));
         sessionRecorded = SessionLogStore.record(this, sessionId, sessionName,
-                sessionOpenedAt, totalMs, played, sessionPauses, completed);
+                sessionOpenedAt, totalMs, played, sessionPauses, completed, gameMode,
+                completed ? state.name() : "ENDED_EARLY");
     }
 
     private void returnToMenu() {
         refresh();
-        saveSessionHistory(state == State.EXPIRED);
+        saveSessionHistory(isResult());
         leavingSession=true;
         SessionRecoveryStore.clear(this,sessionId);
         Intent intent = new Intent(this, MainActivity.class);
@@ -531,6 +642,7 @@ public class GameActivity extends AppCompatActivity {
         out.putInt("delaySeconds", delaySeconds);
         out.putString("logId", sessionId);
         out.putString("logName", sessionName);
+        out.putString("gameMode", gameMode.name());
         out.putLong("logTotal", totalMs);
         out.putLong("logOpened", sessionOpenedAt);
         out.putInt("logPauses", sessionPauses);

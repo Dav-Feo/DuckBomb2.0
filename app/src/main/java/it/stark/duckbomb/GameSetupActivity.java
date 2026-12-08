@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -29,6 +30,8 @@ import androidx.core.view.WindowInsetsControllerCompat;
 public class GameSetupActivity extends AppCompatActivity {
     private EditText editGameName, editGameDuration, editGameDelay;
     private TextView txtSetupStatus;
+    private Button btnGameMode;
+    private GameMode gameMode = GameMode.STANDARD;
     private View root;
     private SharedPreferences preferences, presets;
     private String selectedPreset;
@@ -36,10 +39,12 @@ public class GameSetupActivity extends AppCompatActivity {
     private static final class Configuration {
         final String gameName;
         final int duration, delay;
-        Configuration(String gameName, int duration, int delay) {
+        final GameMode mode;
+        Configuration(String gameName, int duration, int delay, GameMode mode) {
             this.gameName = gameName;
             this.duration = duration;
             this.delay = delay;
+            this.mode = mode;
         }
     }
 
@@ -54,12 +59,17 @@ public class GameSetupActivity extends AppCompatActivity {
         editGameDuration = findViewById(R.id.editGameDuration);
         editGameDelay = findViewById(R.id.editGameDelay);
         txtSetupStatus = findViewById(R.id.txtSetupStatus);
+        btnGameMode = findViewById(R.id.btnGameMode);
+        btnGameMode.setOnClickListener(v -> chooseGameMode());
         configureLayout();
         enableFullscreen();
         preferences = getSharedPreferences("GameConfiguration", MODE_PRIVATE);
         presets = getSharedPreferences("GamePresets", MODE_PRIVATE);
         if (savedInstanceState == null) loadConfiguration();
-        else selectedPreset = savedInstanceState.getString("selectedPreset");
+        else {
+            selectedPreset = savedInstanceState.getString("selectedPreset");
+            setGameMode(GameMode.from(savedInstanceState.getString("gameMode")));
+        }
         root.requestFocus();
         findViewById(R.id.btnBack).setOnClickListener(v -> { hideKeyboard(); finish(); });
         findViewById(R.id.btnSave).setOnClickListener(v -> saveConfiguration(false));
@@ -88,10 +98,25 @@ public class GameSetupActivity extends AppCompatActivity {
 
     private int dpToPx(int dp) { return Math.round(dp * getResources().getDisplayMetrics().density); }
 
+    private void setGameMode(GameMode mode) {
+        gameMode = mode;
+        btnGameMode.setText(mode.name());
+        btnGameMode.setContentDescription("Game mode: " + mode.name());
+    }
+
+    private void chooseGameMode() {
+        finishEditing();
+        String[] options = {"STANDARD", "ADVANCED", "TRAINING"};
+        StarkDialog.builder(this, StarkDialog.Level.NORMAL, "SELECT GAME MODE")
+                .setItems(options, (d, i) -> setGameMode(GameMode.values()[i]))
+                .setNegativeButton("CANCEL", null).show();
+    }
+
     private void loadConfiguration() {
         editGameName.setText(preferences.getString("gameName", "Operation 01"));
         editGameDuration.setText(String.valueOf(preferences.getInt("gameDuration", 20)));
         editGameDelay.setText(String.valueOf(preferences.getInt("gameDelay", 60)));
+        setGameMode(GameMode.from(preferences.getString("gameMode", "STANDARD")));
     }
 
     private Configuration readConfiguration() {
@@ -108,7 +133,7 @@ public class GameSetupActivity extends AppCompatActivity {
         if (delay < 1 || delay > 3600) {
             editGameDelay.setError("Enter a delay between 1 and 3600"); return null;
         }
-        return new Configuration(gameName, duration, delay);
+        return new Configuration(gameName, duration, delay, gameMode);
     }
 
     private void finishEditing() {
@@ -121,13 +146,14 @@ public class GameSetupActivity extends AppCompatActivity {
         Configuration c = readConfiguration();
         if (c == null) return;
         preferences.edit().putString("gameName", c.gameName).putInt("gameDuration", c.duration)
-                .putInt("gameDelay", c.delay).apply();
+                .putInt("gameDelay", c.delay).putString("gameMode", c.mode.name()).apply();
         finishEditing();
         txtSetupStatus.setText("CONFIGURATION SAVED");
         if (prepare) {
             Intent intent = new Intent(this, GameActivity.class);
             intent.putExtra("gameName", c.gameName); intent.putExtra("gameDuration", c.duration);
             intent.putExtra("gameDelay", c.delay);
+            intent.putExtra("gameMode", c.mode.name());
             startActivity(intent);
         } else {
             StarkDialog.toast(this, "Configuration saved successfully", Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
@@ -171,6 +197,7 @@ public class GameSetupActivity extends AppCompatActivity {
             data.put("gameName", c.gameName);
             data.put("duration", c.duration);
             data.put("delay", c.delay);
+            data.put("gameMode", c.mode.name());
             presets.edit().putString(name, data.toString()).apply();
             selectedPreset = name;
             txtSetupStatus.setText("PRESET SAVED");
@@ -188,7 +215,7 @@ public class GameSetupActivity extends AppCompatActivity {
             int duration = data.getInt("duration"), delay = data.getInt("delay");
             if (gameName.isEmpty() || duration < 1 || duration > 180 || delay < 1 || delay > 3600)
                 return null;
-            return new Configuration(gameName, duration, delay);
+            return new Configuration(gameName, duration, delay, GameMode.from(data.optString("gameMode", "STANDARD")));
         } catch (JSONException | ClassCastException e) {
             Log.w("GameSetup", "Could not read preset", e);
             return null;
@@ -209,7 +236,7 @@ public class GameSetupActivity extends AppCompatActivity {
         for (int i = 0; i < names.size(); i++) {
             Configuration c = readPreset(names.get(i));
             labels[i] = names.get(i) + (c == null ? "  /  UNAVAILABLE"
-                    : "  /  " + c.duration + " min  /  " + c.delay + " s");
+                    : "  /  " + c.duration + " min  /  " + c.delay + " s  /  " + c.mode.name());
         }
         StarkDialog.builder(this, StarkDialog.Level.NORMAL, "GAME PRESETS")
                 .setItems(labels, (d, i) -> showPresetActions(names.get(i)))
@@ -220,13 +247,14 @@ public class GameSetupActivity extends AppCompatActivity {
         Configuration c = readPreset(name);
         StarkDialog.Builder builder = StarkDialog.builder(this, StarkDialog.Level.NORMAL, name)
                 .setMessage(c == null ? "Profile unavailable" : c.gameName + "\nDuration: " + c.duration
-                        + " min\nStart delay: " + c.delay + " s")
+                        + " min\nStart delay: " + c.delay + " s\nMode: " + c.mode.name())
                 .setNegativeButton("CANCEL", null)
                 .setNeutralButton("DELETE", (d, w) -> confirmDeletePreset(name));
         if (c != null) builder.setPositiveButton("LOAD", (d, w) -> {
             editGameName.setText(c.gameName);
             editGameDuration.setText(String.valueOf(c.duration));
             editGameDelay.setText(String.valueOf(c.delay));
+            setGameMode(c.mode);
             editGameName.setError(null); editGameDuration.setError(null); editGameDelay.setError(null);
             selectedPreset = name;
             txtSetupStatus.setText("PRESET LOADED");
@@ -247,6 +275,7 @@ public class GameSetupActivity extends AppCompatActivity {
 
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putString("selectedPreset", selectedPreset);
+        out.putString("gameMode", gameMode.name());
         super.onSaveInstanceState(out);
     }
 

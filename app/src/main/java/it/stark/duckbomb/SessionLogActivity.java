@@ -77,11 +77,15 @@ public class SessionLogActivity extends AppCompatActivity {
             header.setGravity(Gravity.CENTER_VERTICAL);
             TextView name = text(e.name, 16, Color.WHITE, true);
             header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView outcome = text(e.completed ? "COMPLETED" : "ENDED EARLY", 11,
-                    e.completed ? GREEN : AMBER, true);
+            String outcomeLabel = e.completed ? "COMPLETED" : "ENDED EARLY";
+            int outcomeColor = e.completed ? GREEN : AMBER;
+            if ("SUCCESS".equals(e.outcome)) { outcomeLabel = "MISSION SUCCESS"; outcomeColor = GREEN; }
+            else if ("INCORRECT".equals(e.outcome)) { outcomeLabel = "INCORRECT CODE"; outcomeColor = Color.rgb(255, 102, 102); }
+            else if ("EXPIRED".equals(e.outcome)) { outcomeLabel = "TIME EXPIRED"; outcomeColor = Color.rgb(255, 102, 102); }
+            TextView outcome = text(outcomeLabel, 11, outcomeColor, true);
             outcome.setPadding(dp(8), 0, 0, 0); header.addView(outcome);
             card.addView(header);
-            card.addView(text(date.format(new Date(e.openedAt)), 12, MUTED, false));
+            card.addView(text(date.format(new Date(e.openedAt)) + "  /  MODE: " + e.mode, 12, MUTED, false));
             LinearLayout detail = new LinearLayout(this);
             detail.setPadding(0, dp(4), 0, 0);
             detail.addView(text("DURATION: " + duration(e.playedMs) + " / " + duration(e.plannedMs),
