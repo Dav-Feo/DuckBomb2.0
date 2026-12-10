@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /** Local game session clock with multimedia feedback only. */
-public class GameActivity extends AppCompatActivity {
+public class GameActivity extends StarkLocalizedActivity {
     private enum State { STANDBY, PRE_GAME, ACTIVE, PAUSED, EXPIRED, SUCCESS, INCORRECT }
     private static final int WHITE = Color.WHITE;
     private static final int GREEN = Color.rgb(145, 170, 120);
@@ -233,7 +233,7 @@ public class GameActivity extends AppCompatActivity {
     private void setDelay(int seconds) {
         delaySeconds = Math.max(1, Math.min(3600, seconds));
         delayValue.setText(delaySeconds + " s");
-        autoStart.setText("LUCE VERDE TRA " + delaySeconds + " SECONDI");
+        autoStart.setText(getString(R.string.stark_l10n_197) + delaySeconds + getString(R.string.stark_l10n_198));
     }
 
     private void editDelay() {
@@ -243,10 +243,10 @@ public class GameActivity extends AppCompatActivity {
         input.setText(String.valueOf(delaySeconds));
         input.selectAll();
         input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
-        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL, "Luce verde automatica")
-                .setMessage("Inserisci un ritardo da 1 a 3600 secondi.")
-                .setView(input).setNegativeButton("Annulla", null)
-                .setPositiveButton("Conferma", null).create();
+        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL, getString(R.string.stark_l10n_164))
+                .setMessage(getString(R.string.stark_l10n_165))
+                .setView(input).setNegativeButton(getString(R.string.stark_l10n_166), null)
+                .setPositiveButton(getString(R.string.stark_l10n_167), null).create();
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 try {
@@ -254,7 +254,7 @@ public class GameActivity extends AppCompatActivity {
                     if (n < 1 || n > 3600) throw new NumberFormatException();
                     setDelay(n);
                     dialog.dismiss();
-                } catch (NumberFormatException e) { input.setError("Da 1 a 3600 secondi"); }
+                } catch (NumberFormatException e) { input.setError(getString(R.string.stark_l10n_168)); }
             });
             input.requestFocus();
             if (dialog.getWindow() != null) dialog.getWindow().setSoftInputMode(
@@ -310,45 +310,45 @@ public class GameActivity extends AppCompatActivity {
         updateGameAudio();
         long shown = state == State.PRE_GAME ? Math.max(0, deadlineMs - now) : remainingMs;
         int color = WHITE;
-        String stateLabel = "STANDBY", hint = "WAITING FOR GREEN LIGHT", action = "LUCE VERDE!";
+        String stateLabel = "STANDBY", hint = getString(R.string.stark_l10n_029), action = getString(R.string.stark_l10n_162);
         int actionColor = Color.rgb(53, 71, 45);
         switch (state) {
             case PRE_GAME:
-                color = AMBER; stateLabel = "PRE-GAME";
-                hint = "LUCE VERDE IN AUTOMATICO"; action = "CANCEL AUTO START";
+                color = AMBER; stateLabel = getString(R.string.stark_l10n_110);
+                hint = getString(R.string.stark_l10n_169); action = getString(R.string.stark_l10n_111);
                 actionColor = Color.rgb(33, 38, 45); break;
             case ACTIVE:
-                color = GREEN; stateLabel = "ACTIVE"; hint = "GAME IN PROGRESS";
+                color = GREEN; stateLabel = getString(R.string.stark_l10n_112); hint = getString(R.string.stark_l10n_113);
                 action = "STANDBY"; actionColor = Color.rgb(33, 38, 45);
                 if (remainingMs <= 30_000L) {
-                    color = RED; hint = "TIME CRITICAL";
+                    color = RED; hint = getString(R.string.stark_l10n_114);
                 }
                 break;
             case PAUSED:
-                color = BLUE; stateLabel = "STANDBY"; hint = "GAME ON STANDBY"; break;
+                color = BLUE; stateLabel = "STANDBY"; hint = getString(R.string.stark_l10n_115); break;
             case SUCCESS:
-                color = GREEN; stateLabel = "SUCCESS"; hint = "OBJECTIVE COMPLETED";
-                action = "BACK TO MENU"; break;
+                color = GREEN; stateLabel = getString(R.string.stark_l10n_157); hint = getString(R.string.stark_l10n_063);
+                action = getString(R.string.stark_l10n_023); break;
             case INCORRECT:
-                color = RED; stateLabel = "FAILED"; hint = "INCORRECT CODE";
-                action = "BACK TO MENU"; break;
+                color = RED; stateLabel = getString(R.string.stark_l10n_158); hint = getString(R.string.stark_l10n_116);
+                action = getString(R.string.stark_l10n_023); break;
             case EXPIRED:
-                color = RED; stateLabel = "EXPIRED"; hint = "TIME EXPIRED";
-                action = "BACK TO MENU"; actionColor = Color.rgb(33, 38, 45); break;
+                color = RED; stateLabel = getString(R.string.stark_l10n_159); hint = getString(R.string.stark_l10n_074);
+                action = getString(R.string.stark_l10n_023); actionColor = Color.rgb(33, 38, 45); break;
             default: break;
         }
         boolean critical = state == State.ACTIVE && remainingMs <= 30_000L;
         // Gentle 1 Hz contrast pulse: the numbers never disappear.
         timer.setTextColor(critical && now % 1000L >= 500L ? RED_DIM : color);
         setTextIfChanged(timer, formatTime(shown));
-        label.setText(state == State.PRE_GAME ? "LUCE VERDE IN" : "TIME REMAINING");
+        label.setText(state == State.PRE_GAME ? getString(R.string.stark_l10n_170) : getString(R.string.stark_l10n_028));
         status.setText("● " + stateLabel);
         status.setTextColor(state == State.STANDBY ? AMBER : color);
         message.setText(hint);
         message.setTextColor(state == State.STANDBY ? AMBER : color);
         detail.setText(state == State.PRE_GAME
-                ? "GAME MODE: " + gameMode.name() + "  /  GAME DURATION: " + formatTime(remainingMs)
-                : "AIRSOFT SIMULATION  /  GAME MODE: " + gameMode.name());
+                ? getString(R.string.stark_l10n_182) + gameMode.name() + getString(R.string.stark_l10n_183) + formatTime(remainingMs)
+                : getString(R.string.stark_l10n_184) + gameMode.name());
         long denominator = state == State.PRE_GAME ? preGameMs : totalMs;
         progress.setProgress((int) Math.max(0, Math.min(1000,
                 Math.round(1000.0 * shown / Math.max(1L, denominator)))));
@@ -392,10 +392,10 @@ public class GameActivity extends AppCompatActivity {
         symbol.setText(success ? "✓" : "×");
         symbol.setTextColor(accent);
         symbol.setBackgroundTintList(ColorStateList.valueOf(dark));
-        title.setText(success ? "MISSION SUCCESS" : "MISSION FAILED");
+        title.setText(success ? getString(R.string.stark_l10n_062) : getString(R.string.stark_l10n_073));
         title.setTextColor(accent);
-        reason.setText(success ? "OBJECTIVE COMPLETED" : state == State.INCORRECT
-                ? "INCORRECT CODE" : "TIME EXPIRED");
+        reason.setText(success ? getString(R.string.stark_l10n_063) : state == State.INCORRECT
+                ? getString(R.string.stark_l10n_116) : getString(R.string.stark_l10n_074));
         reason.setTextColor(accent);
         time.setText(formatTime(remainingMs));
         time.setTextColor(accent);
@@ -580,10 +580,10 @@ public class GameActivity extends AppCompatActivity {
 
     private void confirmEnd() {
         if (isResult()) { returnToMenu(); return; }
-        StarkDialog.builder(this, StarkDialog.Level.WARNING, "END SESSION")
-                .setMessage("Terminare la sessione di gioco?")
-                .setNegativeButton("CANCEL", null)
-                .setPositiveButton("END SESSION", (d, w) -> returnToMenu()).show();
+        StarkDialog.builder(this, StarkDialog.Level.WARNING, getString(R.string.stark_l10n_034))
+                .setMessage(getString(R.string.stark_l10n_171))
+                .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setPositiveButton(getString(R.string.stark_l10n_034), (d, w) -> returnToMenu()).show();
     }
 
     private void saveSessionHistory(boolean completed) {

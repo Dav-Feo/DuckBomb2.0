@@ -4,7 +4,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         
 
-        <ImageView android:layout_width="80dp" android:layout_height="44dp" android:src="@drawable/stark_orbital" android:scaleType="fitCenter" android:contentDescription="ORBITAL logo"/>
+        <ImageView android:layout_width="80dp" android:layout_height="44dp" android:src="@drawable/stark_orbital" android:scaleType="fitCenter" android:contentDescription="@string/stark_l10n_010"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="8dp">
             
 
@@ -18,7 +18,7 @@
 
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="5dp" android:layout_marginBottom="5dp"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEVICE DIAGNOSTICS" android:textSize="23sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stark_l10n_006" android:textSize="23sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="8dp"/>
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false" android:clipToPadding="false">
         
 
@@ -28,11 +28,11 @@
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:padding="12dp" android:layout_marginEnd="8dp">
                 
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HARDWARE STATUS" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stark_l10n_035" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="BATTERY" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_036" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagBattery"/>
                     
 
@@ -41,7 +41,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="BATTERY TEMP." android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_037" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagTemperature"/>
                     
 
@@ -58,7 +58,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="RAM USED / TOTAL" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_038" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagRam"/>
                     
 
@@ -67,7 +67,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="STORAGE FREE / TOTAL" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_039" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagStorage"/>
                     
 
@@ -78,7 +78,7 @@
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:padding="12dp" android:layout_marginStart="8dp">
                 
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SYSTEM STATUS" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stark_l10n_040" android:textSize="15sp" android:textColor="#91AA78" android:textStyle="bold" android:layout_marginBottom="5dp"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
@@ -99,7 +99,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="AUDIO OUTPUTS" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_041" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagAudio"/>
                     
 
@@ -115,7 +115,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="DEVICE" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_042" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagModel"/>
                     
 
@@ -123,7 +123,7 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="3dp" android:layout_marginBottom="3dp">
                     
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="UPTIME" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/stark_l10n_043" android:textSize="11sp" android:textColor="#A6B0BA" android:layout_weight="1"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="N/A" android:textSize="13sp" android:textColor="#FFFFFF" android:gravity="end" android:layout_weight="1.5" android:id="@+id/diagUptime"/>
                     
 
@@ -141,9 +141,9 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         
 
-        <android.widget.Button android:id="@+id/btnDiagnosticsBack" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="BACK TO MENU" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
-        <android.widget.Button android:id="@+id/btnRefreshDiagnostics" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="REFRESH DIAGNOSTICS" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#35472D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
-        <android.widget.Button android:id="@+id/btnSystemLogs" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="SYSTEM LOGS" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
+        <android.widget.Button android:id="@+id/btnDiagnosticsBack" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="@string/stark_l10n_023" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
+        <android.widget.Button android:id="@+id/btnRefreshDiagnostics" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="@string/stark_l10n_044" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#35472D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
+        <android.widget.Button android:id="@+id/btnSystemLogs" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="@string/stark_l10n_045" android:textColor="#FFFFFF" android:textSize="13sp" android:background="@drawable/menu_rounded" android:backgroundTint="#21262D" android:layout_marginEnd="4dp" android:layout_marginStart="4dp" android:minHeight="0dp"/>
         
 
     </LinearLayout>
@@ -151,7 +151,7 @@
         
 
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="STARK SYSTEMS © 2026" android:textSize="10sp" android:textColor="#FFFFFF" android:layout_weight="1"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UPDATED --:--:--" android:textSize="10sp" android:textColor="#91AA78" android:id="@+id/diagUpdated"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stark_l10n_046" android:textSize="10sp" android:textColor="#91AA78" android:id="@+id/diagUpdated"/>
         
 
     </LinearLayout>

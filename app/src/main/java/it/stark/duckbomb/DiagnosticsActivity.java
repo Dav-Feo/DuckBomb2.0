@@ -26,7 +26,7 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
-public class DiagnosticsActivity extends AppCompatActivity {
+public class DiagnosticsActivity extends StarkLocalizedActivity {
     private static final String NA = "N/A";
     private static final int EXPORT_LOGS = 801;
 
@@ -49,7 +49,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         battery();
         memory();
         storage();
-        put(R.id.diagCpu, Runtime.getRuntime().availableProcessors() + " logical processors");
+        put(R.id.diagCpu, Runtime.getRuntime().availableProcessors() + getString(R.string.stark_l10n_191));
         put(R.id.diagWifi, wifiStatus());
         put(R.id.diagBluetooth, bluetoothStatus());
         put(R.id.diagAudio, audioDevices());
@@ -57,7 +57,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         put(R.id.diagModel, Build.MANUFACTURER + " " + Build.MODEL);
         long seconds = SystemClock.elapsedRealtime() / 1000;
         put(R.id.diagUptime, String.format(Locale.US, "%dd %02dh %02dm", seconds / 86400, (seconds / 3600) % 24, (seconds / 60) % 60));
-        put(R.id.diagUpdated, "UPDATED " + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+        put(R.id.diagUpdated, getString(R.string.stark_l10n_192) + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
     }
 
     private void showLogs() {
@@ -68,21 +68,21 @@ public class DiagnosticsActivity extends AppCompatActivity {
             if (i>0) preview.append("\n\n");
             preview.append(lines[i]);
         }
-        String message=raw.isEmpty()?"No diagnostic events recorded.":preview.toString();
-        if (lines.length>15) message+="\n\nExport to view all events.";
-        StarkDialog.builder(this,StarkDialog.Level.NORMAL,"SYSTEM LOGS")
-                .setMessage(message).setNegativeButton("CLOSE",null)
-                .setNeutralButton("CLEAR",(d,w)->confirmClearLogs())
-                .setPositiveButton("EXPORT",(d,w)->exportLogs()).show();
+        String message=raw.isEmpty()?getString(R.string.stark_l10n_127):preview.toString();
+        if (lines.length>15) message+=getString(R.string.stark_l10n_193);
+        StarkDialog.builder(this,StarkDialog.Level.NORMAL,getString(R.string.stark_l10n_045))
+                .setMessage(message).setNegativeButton(getString(R.string.stark_l10n_098),null)
+                .setNeutralButton(getString(R.string.stark_l10n_031),(d,w)->confirmClearLogs())
+                .setPositiveButton(getString(R.string.stark_l10n_130),(d,w)->exportLogs()).show();
     }
 
     private void confirmClearLogs() {
-        StarkDialog.builder(this,StarkDialog.Level.WARNING,"CLEAR SYSTEM LOGS")
-                .setMessage("Delete all diagnostic events? Session history will not be affected.")
-                .setNegativeButton("CANCEL",null)
-                .setPositiveButton("CLEAR",(d,w)->{
+        StarkDialog.builder(this,StarkDialog.Level.WARNING,getString(R.string.stark_l10n_128))
+                .setMessage(getString(R.string.stark_l10n_129))
+                .setNegativeButton(getString(R.string.stark_l10n_081),null)
+                .setPositiveButton(getString(R.string.stark_l10n_031),(d,w)->{
                     boolean ok=SystemLogStore.clear(this);
-                    StarkDialog.toast(this,ok?"System logs cleared":"Could not clear logs",
+                    StarkDialog.toast(this,ok?getString(R.string.stark_l10n_131):getString(R.string.stark_l10n_132),
                         android.widget.Toast.LENGTH_SHORT,ok?StarkDialog.Level.NORMAL:StarkDialog.Level.WARNING);
                 }).show();
     }
@@ -94,7 +94,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         intent.putExtra(Intent.EXTRA_TITLE,"stark-system-logs.txt");
         try { startActivityForResult(intent,EXPORT_LOGS); }
         catch (android.content.ActivityNotFoundException e) {
-            StarkDialog.toast(this,"No file picker available",android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
+            StarkDialog.toast(this,getString(R.string.stark_l10n_133),android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
         }
     }
 
@@ -105,10 +105,10 @@ public class DiagnosticsActivity extends AppCompatActivity {
             if (stream==null) throw new java.io.IOException("No output stream");
             String content="STARK SYSTEMS / SYSTEM LOGS\n\n"+SystemLogStore.read(this)+"\n";
             stream.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StarkDialog.toast(this,"System logs exported",android.widget.Toast.LENGTH_SHORT,StarkDialog.Level.NORMAL);
+            StarkDialog.toast(this,getString(R.string.stark_l10n_134),android.widget.Toast.LENGTH_SHORT,StarkDialog.Level.NORMAL);
         } catch (java.io.IOException | RuntimeException e) {
             SystemLogStore.record(this,"EXPORT","Log export failed",e);
-            StarkDialog.toast(this,"Export failed",android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
+            StarkDialog.toast(this,getString(R.string.stark_l10n_135),android.widget.Toast.LENGTH_LONG,StarkDialog.Level.WARNING);
         }
     }
 
@@ -120,7 +120,7 @@ public class DiagnosticsActivity extends AppCompatActivity {
         int level = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
         int status = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        String charging = status == BatteryManager.BATTERY_STATUS_CHARGING ? "CHARGING" : status == BatteryManager.BATTERY_STATUS_FULL ? "FULL" : b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 ? "PLUGGED IN" : "ON BATTERY";
+        String charging = status == BatteryManager.BATTERY_STATUS_CHARGING ? getString(R.string.stark_l10n_136) : status == BatteryManager.BATTERY_STATUS_FULL ? getString(R.string.stark_l10n_137) : b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 ? getString(R.string.stark_l10n_138) : getString(R.string.stark_l10n_139);
         if (level >= 0 && scale > 0) {
             int pct = Math.round(level * 100f / scale);
             put(R.id.diagBattery, pct + "% / " + charging); progress(R.id.diagBatteryBar, pct);
@@ -150,23 +150,23 @@ public class DiagnosticsActivity extends AppCompatActivity {
         try {
             WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
             if (wifi == null) return NA;
-            if (!wifi.isWifiEnabled()) return "DISABLED";
+            if (!wifi.isWifiEnabled()) return getString(R.string.stark_l10n_140);
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-            if (cm == null) return "ENABLED / CONNECTION UNKNOWN";
+            if (cm == null) return getString(R.string.stark_l10n_141);
             for (Network network : cm.getAllNetworks()) {
                 NetworkCapabilities c = cm.getNetworkCapabilities(network);
-                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "CONNECTED";
+                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return getString(R.string.stark_l10n_142);
             }
-            return "ENABLED / NOT CONNECTED";
-        } catch (SecurityException e) { return "PERMISSION REQUIRED"; }
+            return getString(R.string.stark_l10n_143);
+        } catch (SecurityException e) { return getString(R.string.stark_l10n_144); }
     }
 
     private String bluetoothStatus() {
         try {
             BluetoothManager bm = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
             BluetoothAdapter adapter = bm == null ? null : bm.getAdapter();
-            return adapter == null ? "NOT AVAILABLE" : adapter.isEnabled() ? "ENABLED" : "DISABLED";
-        } catch (SecurityException e) { return "PERMISSION REQUIRED"; }
+            return adapter == null ? getString(R.string.stark_l10n_145) : adapter.isEnabled() ? getString(R.string.stark_l10n_146) : getString(R.string.stark_l10n_140);
+        } catch (SecurityException e) { return getString(R.string.stark_l10n_144); }
     }
 
     private String audioDevices() {
@@ -175,20 +175,20 @@ public class DiagnosticsActivity extends AppCompatActivity {
         Set<String> names = new LinkedHashSet<>();
         for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             switch (d.getType()) {
-                case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: names.add("INTERNAL SPEAKER"); break;
-                case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE: names.add("EARPIECE"); break;
+                case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: names.add(getString(R.string.stark_l10n_147)); break;
+                case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE: names.add(getString(R.string.stark_l10n_148)); break;
                 case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
-                case AudioDeviceInfo.TYPE_BLUETOOTH_SCO: names.add("BLUETOOTH AUDIO"); break;
+                case AudioDeviceInfo.TYPE_BLUETOOTH_SCO: names.add(getString(R.string.stark_l10n_149)); break;
                 case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
-                case AudioDeviceInfo.TYPE_WIRED_HEADSET: names.add("WIRED AUDIO"); break;
+                case AudioDeviceInfo.TYPE_WIRED_HEADSET: names.add(getString(R.string.stark_l10n_150)); break;
                 case AudioDeviceInfo.TYPE_USB_DEVICE:
                 case AudioDeviceInfo.TYPE_USB_HEADSET:
-                case AudioDeviceInfo.TYPE_USB_ACCESSORY: names.add("USB AUDIO"); break;
+                case AudioDeviceInfo.TYPE_USB_ACCESSORY: names.add(getString(R.string.stark_l10n_151)); break;
                 case AudioDeviceInfo.TYPE_HDMI: names.add("HDMI"); break;
-                default: names.add("OTHER OUTPUT (" + d.getType() + ")"); break;
+                default: names.add(getString(R.string.stark_l10n_194) + d.getType() + ")"); break;
             }
         }
-        return names.isEmpty() ? "NONE REPORTED" : android.text.TextUtils.join(" / ", names);
+        return names.isEmpty() ? getString(R.string.stark_l10n_152) : android.text.TextUtils.join(" / ", names);
     }
 
     private String gib(long bytes) { return String.format(Locale.US, "%.1f GiB", bytes / 1073741824.0); }

@@ -26,10 +26,10 @@ public final class BatteryWarning {
         if (p.getInt("level",0)>=severity) return;
         p.edit().putInt("level",severity).apply();
         StarkDialog.Level kind=severity==2?StarkDialog.Level.WARNING:StarkDialog.Level.CAUTION;
-        String title=severity==2?"CRITICAL BATTERY":"LOW BATTERY";
-        String message="Battery: "+pct+"%. Connect the device to a power source.";
-        SystemLogStore.record(a,"BATTERY",title+" / "+pct+"%",null);
-        if (modal) StarkDialog.builder(a,kind,title).setMessage(message).setPositiveButton("ACKNOWLEDGE",null).show();
+        String title=severity==2?a.getString(R.string.stark_l10n_075):a.getString(R.string.stark_l10n_076);
+        String message=a.getString(R.string.stark_l10n_195)+pct+a.getString(R.string.stark_l10n_196);
+        SystemLogStore.record(a,"BATTERY",(severity==2?"CRITICAL BATTERY":"LOW BATTERY")+" / "+pct+"%",null);
+        if (modal) StarkDialog.builder(a,kind,title).setMessage(message).setPositiveButton(a.getString(R.string.stark_l10n_077),null).show();
         else StarkDialog.toast(a,title+" — "+message,Toast.LENGTH_LONG,kind);
     }
 }

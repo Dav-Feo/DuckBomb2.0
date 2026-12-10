@@ -105,7 +105,7 @@
                     android:id="@+id/txtVersion"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="VERSION 2.0"
+                    android:text="@string/stark_l10n_001"
                     android:textColor="#91AA78"
                     android:textSize="19sp"
                     android:textStyle="bold"
@@ -114,7 +114,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AIRSOFT GAME SYSTEM"
+                    android:text="@string/stark_l10n_002"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     android:layout_marginTop="6dp" />
@@ -131,7 +131,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="DESIGNED &amp; DEVELOPED BY"
+                    android:text="@string/stark_l10n_003"
                     android:textColor="#8B949E"
                     android:textSize="10sp"
                     android:letterSpacing="0.10" />
@@ -171,7 +171,7 @@
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/menu_rounded"
                     android:backgroundTint="#35472D"
-                    android:text="NEW GAME"
+                    android:text="@string/stark_l10n_004"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -189,7 +189,7 @@
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/menu_rounded"
                     android:backgroundTint="#21262D"
-                    android:text="SETTINGS"
+                    android:text="@string/stark_l10n_005"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:letterSpacing="0"
@@ -206,7 +206,7 @@
                     android:layout_marginBottom="8dp"
                     android:background="@drawable/menu_rounded"
                     android:backgroundTint="#21262D"
-                    android:text="DEVICE DIAGNOSTICS"
+                    android:text="@string/stark_l10n_006"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:letterSpacing="0"
@@ -220,7 +220,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/menu_rounded"
                     android:backgroundTint="#21262D"
-                    android:text="SESSION LOG"
+                    android:text="@string/stark_l10n_007"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:letterSpacing="0"
@@ -262,7 +262,7 @@
                 android:id="@+id/txtStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="● SYSTEM READY"
+                android:text="@string/stark_l10n_008"
                 android:textColor="#91AA78"
                 android:textSize="13sp" />
 

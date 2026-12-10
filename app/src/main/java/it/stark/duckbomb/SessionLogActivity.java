@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import org.json.JSONException;
 
-public class SessionLogActivity extends AppCompatActivity {
+public class SessionLogActivity extends StarkLocalizedActivity {
     private static final int GREEN = Color.rgb(145, 170, 120);
     private static final int AMBER = Color.rgb(229, 186, 104);
     private static final int MUTED = Color.rgb(166, 176, 186);
@@ -32,11 +32,11 @@ public class SessionLogActivity extends AppCompatActivity {
         completed = findViewById(R.id.sessionLogCompleted);
         early = findViewById(R.id.sessionLogEarly);
         findViewById(R.id.btnSessionLogBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnSessionLogClear).setOnClickListener(v -> StarkDialog.builder(this, StarkDialog.Level.WARNING, "CLEAR HISTORY")
-                .setMessage("Cancellare definitivamente tutte le sessioni salvate?")
-                .setNegativeButton("CANCEL", null)
-                .setPositiveButton("CLEAR", (d, w) -> {
-                    if (!SessionLogStore.clear(this)) StarkDialog.toast(this, "Could not clear history", Toast.LENGTH_LONG, StarkDialog.Level.WARNING);
+        findViewById(R.id.btnSessionLogClear).setOnClickListener(v -> StarkDialog.builder(this, StarkDialog.Level.WARNING, getString(R.string.stark_l10n_071))
+                .setMessage(getString(R.string.stark_l10n_172))
+                .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setPositiveButton(getString(R.string.stark_l10n_031), (d, w) -> {
+                    if (!SessionLogStore.clear(this)) StarkDialog.toast(this, getString(R.string.stark_l10n_120), Toast.LENGTH_LONG, StarkDialog.Level.WARNING);
                     render();
                 }).show());
         fullscreen();
@@ -50,7 +50,7 @@ public class SessionLogActivity extends AppCompatActivity {
         try { entries = SessionLogStore.read(this); }
         catch (JSONException e) {
             total.setText("N/A"); completed.setText("N/A"); early.setText("N/A");
-            rows.addView(text("HISTORY UNAVAILABLE", 16, AMBER, true));
+            rows.addView(text(getString(R.string.stark_l10n_121), 16, AMBER, true));
             return;
         }
         int count = 0;
@@ -59,7 +59,7 @@ public class SessionLogActivity extends AppCompatActivity {
         completed.setText(String.valueOf(count));
         early.setText(String.valueOf(entries.size() - count));
         if (entries.isEmpty()) {
-            TextView empty = text("NO SESSIONS RECORDED", 16, MUTED, true);
+            TextView empty = text(getString(R.string.stark_l10n_122), 16, MUTED, true);
             empty.setGravity(Gravity.CENTER); empty.setPadding(0, dp(24), 0, dp(24));
             rows.addView(empty);
             return;
@@ -77,20 +77,20 @@ public class SessionLogActivity extends AppCompatActivity {
             header.setGravity(Gravity.CENTER_VERTICAL);
             TextView name = text(e.name, 16, Color.WHITE, true);
             header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-            String outcomeLabel = e.completed ? "COMPLETED" : "ENDED EARLY";
+            String outcomeLabel = e.completed ? getString(R.string.stark_l10n_068) : getString(R.string.stark_l10n_069);
             int outcomeColor = e.completed ? GREEN : AMBER;
-            if ("SUCCESS".equals(e.outcome)) { outcomeLabel = "MISSION SUCCESS"; outcomeColor = GREEN; }
-            else if ("INCORRECT".equals(e.outcome)) { outcomeLabel = "INCORRECT CODE"; outcomeColor = Color.rgb(255, 102, 102); }
-            else if ("EXPIRED".equals(e.outcome)) { outcomeLabel = "TIME EXPIRED"; outcomeColor = Color.rgb(255, 102, 102); }
+            if ("SUCCESS".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_062); outcomeColor = GREEN; }
+            else if ("INCORRECT".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_116); outcomeColor = Color.rgb(255, 102, 102); }
+            else if ("EXPIRED".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_074); outcomeColor = Color.rgb(255, 102, 102); }
             TextView outcome = text(outcomeLabel, 11, outcomeColor, true);
             outcome.setPadding(dp(8), 0, 0, 0); header.addView(outcome);
             card.addView(header);
-            card.addView(text(date.format(new Date(e.openedAt)) + "  /  MODE: " + e.mode, 12, MUTED, false));
+            card.addView(text(date.format(new Date(e.openedAt)) + getString(R.string.stark_l10n_188) + e.mode, 12, MUTED, false));
             LinearLayout detail = new LinearLayout(this);
             detail.setPadding(0, dp(4), 0, 0);
-            detail.addView(text("DURATION: " + duration(e.playedMs) + " / " + duration(e.plannedMs),
+            detail.addView(text(getString(R.string.stark_l10n_189) + duration(e.playedMs) + " / " + duration(e.plannedMs),
                     12, Color.WHITE, false), new LinearLayout.LayoutParams(0, -2, 1));
-            detail.addView(text("PAUSES: " + e.pauses, 12, MUTED, false));
+            detail.addView(text(getString(R.string.stark_l10n_190) + e.pauses, 12, MUTED, false));
             card.addView(detail);
         }
     }

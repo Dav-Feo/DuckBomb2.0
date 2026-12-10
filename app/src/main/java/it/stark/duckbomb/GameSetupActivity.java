@@ -27,7 +27,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-public class GameSetupActivity extends AppCompatActivity {
+public class GameSetupActivity extends StarkLocalizedActivity {
     private EditText editGameName, editGameDuration, editGameDelay;
     private TextView txtSetupStatus;
     private Button btnGameMode;
@@ -101,15 +101,15 @@ public class GameSetupActivity extends AppCompatActivity {
     private void setGameMode(GameMode mode) {
         gameMode = mode;
         btnGameMode.setText(mode.name());
-        btnGameMode.setContentDescription("Game mode: " + mode.name());
+        btnGameMode.setContentDescription(getString(R.string.stark_l10n_174) + mode.name());
     }
 
     private void chooseGameMode() {
         finishEditing();
         String[] options = {"STANDARD", "ADVANCED", "TRAINING"};
-        StarkDialog.builder(this, StarkDialog.Level.NORMAL, "SELECT GAME MODE")
+        StarkDialog.builder(this, StarkDialog.Level.NORMAL, getString(R.string.stark_l10n_080))
                 .setItems(options, (d, i) -> setGameMode(GameMode.values()[i]))
-                .setNegativeButton("CANCEL", null).show();
+                .setNegativeButton(getString(R.string.stark_l10n_081), null).show();
     }
 
     private void loadConfiguration() {
@@ -121,17 +121,17 @@ public class GameSetupActivity extends AppCompatActivity {
 
     private Configuration readConfiguration() {
         String gameName = editGameName.getText().toString().trim();
-        if (gameName.isEmpty()) { editGameName.setError("Enter a game name"); return null; }
+        if (gameName.isEmpty()) { editGameName.setError(getString(R.string.stark_l10n_082)); return null; }
         int duration, delay;
         try { duration = Integer.parseInt(editGameDuration.getText().toString().trim()); }
-        catch (NumberFormatException e) { editGameDuration.setError("Invalid duration"); return null; }
+        catch (NumberFormatException e) { editGameDuration.setError(getString(R.string.stark_l10n_083)); return null; }
         if (duration < 1 || duration > 180) {
-            editGameDuration.setError("Enter a duration between 1 and 180"); return null;
+            editGameDuration.setError(getString(R.string.stark_l10n_084)); return null;
         }
         try { delay = Integer.parseInt(editGameDelay.getText().toString().trim()); }
-        catch (NumberFormatException e) { editGameDelay.setError("Invalid delay"); return null; }
+        catch (NumberFormatException e) { editGameDelay.setError(getString(R.string.stark_l10n_085)); return null; }
         if (delay < 1 || delay > 3600) {
-            editGameDelay.setError("Enter a delay between 1 and 3600"); return null;
+            editGameDelay.setError(getString(R.string.stark_l10n_086)); return null;
         }
         return new Configuration(gameName, duration, delay, gameMode);
     }
@@ -148,7 +148,7 @@ public class GameSetupActivity extends AppCompatActivity {
         preferences.edit().putString("gameName", c.gameName).putInt("gameDuration", c.duration)
                 .putInt("gameDelay", c.delay).putString("gameMode", c.mode.name()).apply();
         finishEditing();
-        txtSetupStatus.setText("CONFIGURATION SAVED");
+        txtSetupStatus.setText(getString(R.string.stark_l10n_087));
         if (prepare) {
             Intent intent = new Intent(this, GameActivity.class);
             intent.putExtra("gameName", c.gameName); intent.putExtra("gameDuration", c.duration);
@@ -156,7 +156,7 @@ public class GameSetupActivity extends AppCompatActivity {
             intent.putExtra("gameMode", c.mode.name());
             startActivity(intent);
         } else {
-            StarkDialog.toast(this, "Configuration saved successfully", Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
+            StarkDialog.toast(this, getString(R.string.stark_l10n_088), Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
             enableFullscreen();
         }
     }
@@ -171,20 +171,20 @@ public class GameSetupActivity extends AppCompatActivity {
         input.setFilters(new InputFilter[] { new InputFilter.LengthFilter(60) });
         input.setText(selectedPreset == null ? c.gameName : selectedPreset);
         input.selectAll();
-        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL, "SAVE GAME PRESET")
-                .setMessage("Choose a profile name.")
-                .setView(input).setNegativeButton("CANCEL", null)
-                .setPositiveButton("SAVE", null).create();
+        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL, getString(R.string.stark_l10n_089))
+                .setMessage(getString(R.string.stark_l10n_090))
+                .setView(input).setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setPositiveButton(getString(R.string.stark_l10n_091), null).create();
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String name = input.getText().toString().trim();
-                if (name.isEmpty()) { input.setError("Enter a preset name"); return; }
+                if (name.isEmpty()) { input.setError(getString(R.string.stark_l10n_092)); return; }
                 dialog.dismiss();
                 if (presets.contains(name)) {
-                    StarkDialog.builder(this, StarkDialog.Level.CAUTION, "UPDATE PRESET")
-                            .setMessage("Replace the saved configuration for " + name + "?")
-                            .setNegativeButton("CANCEL", null)
-                            .setPositiveButton("UPDATE", (dd, w) -> writePreset(name, c)).show();
+                    StarkDialog.builder(this, StarkDialog.Level.CAUTION, getString(R.string.stark_l10n_093))
+                            .setMessage(getString(R.string.stark_l10n_175) + name + "?")
+                            .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                            .setPositiveButton(getString(R.string.stark_l10n_094), (dd, w) -> writePreset(name, c)).show();
                 } else writePreset(name, c);
             });
         });
@@ -200,11 +200,11 @@ public class GameSetupActivity extends AppCompatActivity {
             data.put("gameMode", c.mode.name());
             presets.edit().putString(name, data.toString()).apply();
             selectedPreset = name;
-            txtSetupStatus.setText("PRESET SAVED");
-            StarkDialog.toast(this, "Preset saved: " + name, Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
+            txtSetupStatus.setText(getString(R.string.stark_l10n_095));
+            StarkDialog.toast(this, getString(R.string.stark_l10n_176) + name, Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
         } catch (JSONException e) {
             Log.w("GameSetup", "Could not save preset", e);
-            StarkDialog.toast(this, "Could not save preset", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
+            StarkDialog.toast(this, getString(R.string.stark_l10n_096), Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
         }
     }
 
@@ -227,49 +227,49 @@ public class GameSetupActivity extends AppCompatActivity {
         ArrayList<String> names = new ArrayList<>(presets.getAll().keySet());
         Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
         if (names.isEmpty()) {
-            StarkDialog.builder(this, StarkDialog.Level.NORMAL, "GAME PRESETS")
-                    .setMessage("No saved profiles. Use SAVE AS PRESET to create one.")
+            StarkDialog.builder(this, StarkDialog.Level.NORMAL, getString(R.string.stark_l10n_016))
+                    .setMessage(getString(R.string.stark_l10n_097))
                     .setPositiveButton("OK", null).show();
             return;
         }
         String[] labels = new String[names.size()];
         for (int i = 0; i < names.size(); i++) {
             Configuration c = readPreset(names.get(i));
-            labels[i] = names.get(i) + (c == null ? "  /  UNAVAILABLE"
+            labels[i] = names.get(i) + (c == null ? getString(R.string.stark_l10n_177)
                     : "  /  " + c.duration + " min  /  " + c.delay + " s  /  " + c.mode.name());
         }
-        StarkDialog.builder(this, StarkDialog.Level.NORMAL, "GAME PRESETS")
+        StarkDialog.builder(this, StarkDialog.Level.NORMAL, getString(R.string.stark_l10n_016))
                 .setItems(labels, (d, i) -> showPresetActions(names.get(i)))
-                .setNegativeButton("CLOSE", null).show();
+                .setNegativeButton(getString(R.string.stark_l10n_098), null).show();
     }
 
     private void showPresetActions(String name) {
         Configuration c = readPreset(name);
         StarkDialog.Builder builder = StarkDialog.builder(this, StarkDialog.Level.NORMAL, name)
-                .setMessage(c == null ? "Profile unavailable" : c.gameName + "\nDuration: " + c.duration
-                        + " min\nStart delay: " + c.delay + " s\nMode: " + c.mode.name())
-                .setNegativeButton("CANCEL", null)
-                .setNeutralButton("DELETE", (d, w) -> confirmDeletePreset(name));
-        if (c != null) builder.setPositiveButton("LOAD", (d, w) -> {
+                .setMessage(c == null ? getString(R.string.stark_l10n_099) : c.gameName + getString(R.string.stark_l10n_178) + c.duration
+                        + getString(R.string.stark_l10n_179) + c.delay + getString(R.string.stark_l10n_180) + c.mode.name())
+                .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setNeutralButton(getString(R.string.stark_l10n_100), (d, w) -> confirmDeletePreset(name));
+        if (c != null) builder.setPositiveButton(getString(R.string.stark_l10n_101), (d, w) -> {
             editGameName.setText(c.gameName);
             editGameDuration.setText(String.valueOf(c.duration));
             editGameDelay.setText(String.valueOf(c.delay));
             setGameMode(c.mode);
             editGameName.setError(null); editGameDuration.setError(null); editGameDelay.setError(null);
             selectedPreset = name;
-            txtSetupStatus.setText("PRESET LOADED");
+            txtSetupStatus.setText(getString(R.string.stark_l10n_102));
         });
         builder.show();
     }
 
     private void confirmDeletePreset(String name) {
-        StarkDialog.builder(this, StarkDialog.Level.WARNING, "DELETE PRESET")
-                .setMessage("Delete the saved profile " + name + "?")
-                .setNegativeButton("CANCEL", null)
-                .setPositiveButton("DELETE", (d, w) -> {
+        StarkDialog.builder(this, StarkDialog.Level.WARNING, getString(R.string.stark_l10n_103))
+                .setMessage(getString(R.string.stark_l10n_181) + name + "?")
+                .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setPositiveButton(getString(R.string.stark_l10n_100), (d, w) -> {
                     presets.edit().remove(name).apply();
                     if (name.equals(selectedPreset)) selectedPreset = null;
-                    txtSetupStatus.setText("PRESET DELETED");
+                    txtSetupStatus.setText(getString(R.string.stark_l10n_104));
                 }).show();
     }
 

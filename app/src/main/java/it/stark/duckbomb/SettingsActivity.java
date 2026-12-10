@@ -17,7 +17,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends StarkLocalizedActivity {
     private SharedPreferences prefs;
     private SeekBar brightness, volume;
     private TextView brightnessValue, volumeValue;
@@ -31,6 +31,9 @@ public class SettingsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_settings);
         enableFullscreen();
         prefs = StarkPreferences.get(this);
+        android.widget.Button language = findViewById(R.id.btnLanguage);
+        styleLanguageButton(language, StarkLocalizedActivity.selectedLanguage(this));
+        language.setOnClickListener(v -> chooseLanguage());
         brightness = findViewById(R.id.seekBrightness);
         volume = findViewById(R.id.seekVolume);
         brightnessValue = findViewById(R.id.txtBrightness);
@@ -41,10 +44,10 @@ public class SettingsActivity extends AppCompatActivity {
         announcements = findViewById(R.id.switchVoiceAnnouncements);
         TextView build = findViewById(R.id.txtVersionBuild);
         try {
-            build.setText("ANDROID BUILD " + getPackageManager()
+            build.setText(getString(R.string.stark_l10n_173) + getPackageManager()
                     .getPackageInfo(getPackageName(), 0).versionName);
         } catch (PackageManager.NameNotFoundException e) {
-            build.setText("ANDROID EDITION");
+            build.setText(getString(R.string.stark_l10n_059));
         }
         loadValues();
         brightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -88,6 +91,45 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.btnResetSettings).setOnClickListener(v -> confirmReset());
     }
 
+    private void styleLanguageButton(android.widget.Button button, String code) {
+        boolean italian = "it".equals(code);
+        button.setText(italian ? R.string.stark_l10n_156 : R.string.stark_l10n_155);
+        android.graphics.drawable.Drawable flag = androidx.core.content.ContextCompat.getDrawable(this,
+                italian ? R.drawable.stark_flag_it : R.drawable.stark_flag_gb);
+        if (flag != null) {
+            float density = getResources().getDisplayMetrics().density;
+            flag.setBounds(0, 0, Math.round(32*density), Math.round(22*density));
+        }
+        button.setCompoundDrawablesRelative(flag, null, null, null);
+        button.setCompoundDrawablePadding(Math.round(12*getResources().getDisplayMetrics().density));
+    }
+
+    private void chooseLanguage() {
+        android.widget.LinearLayout choices = new android.widget.LinearLayout(this);
+        choices.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(16*getResources().getDisplayMetrics().density);
+        choices.setPadding(pad, pad, pad, pad);
+        androidx.appcompat.app.AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL,
+                getString(R.string.stark_l10n_154))
+                .setCustomContent(choices).setNegativeButton(getString(R.string.stark_l10n_081), null).create();
+        for (String code : new String[]{"en", "it"}) {
+            android.widget.Button option = new android.widget.Button(this);
+            styleLanguageButton(option, code);
+            option.setTextColor(android.graphics.Color.WHITE);
+            option.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    code.equals(StarkLocalizedActivity.selectedLanguage(this)) ? 0xFF35472D : 0xFF21262D));
+            choices.addView(option, new android.widget.LinearLayout.LayoutParams(-1, -2));
+            option.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (!code.equals(StarkLocalizedActivity.selectedLanguage(this))) {
+                    StarkLocalizedActivity.saveLanguage(this, code);
+                    recreate();
+                }
+            });
+        }
+        StarkDialog.show(dialog, StarkDialog.Level.NORMAL);
+    }
+
     private void loadValues() {
         loading = true;
         int b = Math.max(10, Math.min(100, prefs.getInt(StarkPreferences.BRIGHTNESS,
@@ -107,13 +149,13 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void confirmReset() {
-        StarkDialog.builder(this, StarkDialog.Level.CAUTION, "RESET DEFAULTS")
-                .setMessage("Reset display, audio and system preferences? Your saved game configuration will not be changed.")
-                .setNegativeButton("CANCEL", null)
-                .setPositiveButton("RESET", (dialog, which) -> {
+        StarkDialog.builder(this, StarkDialog.Level.CAUTION, getString(R.string.stark_l10n_060))
+                .setMessage(getString(R.string.stark_l10n_105))
+                .setNegativeButton(getString(R.string.stark_l10n_081), null)
+                .setPositiveButton(getString(R.string.stark_l10n_106), (dialog, which) -> {
                     prefs.edit().clear().apply();
                     loadValues();
-                    StarkDialog.toast(this, "Default settings restored", Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
+                    StarkDialog.toast(this, getString(R.string.stark_l10n_107), Toast.LENGTH_SHORT, StarkDialog.Level.NORMAL);
                 }).show();
     }
 
@@ -121,7 +163,7 @@ public class SettingsActivity extends AppCompatActivity {
         releaseTone();
         int value = volume.getProgress();
         if (value == 0) {
-            StarkDialog.toast(this, "App volume is muted", Toast.LENGTH_SHORT, StarkDialog.Level.CAUTION);
+            StarkDialog.toast(this, getString(R.string.stark_l10n_108), Toast.LENGTH_SHORT, StarkDialog.Level.CAUTION);
             return;
         }
         try {
@@ -131,12 +173,12 @@ public class SettingsActivity extends AppCompatActivity {
             } else {
                 SystemLogStore.record(this,"AUDIO","Sound test rejected",null);
                 releaseTone();
-                StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
+                StarkDialog.toast(this, getString(R.string.stark_l10n_109), Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
             }
         } catch (RuntimeException e) {
             SystemLogStore.record(this,"AUDIO","Sound test failed",e);
             releaseTone();
-            StarkDialog.toast(this, "Sound test unavailable", Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
+            StarkDialog.toast(this, getString(R.string.stark_l10n_109), Toast.LENGTH_SHORT, StarkDialog.Level.WARNING);
         }
     }
 

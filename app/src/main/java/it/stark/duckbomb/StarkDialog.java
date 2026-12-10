@@ -54,6 +54,7 @@ public final class StarkDialog {
             delegate.setCustomTitle(header(delegate.getContext(), level, title));
         }
         public Builder setMessage(CharSequence message) { delegate.setMessage(message); return this; }
+        public Builder setCustomContent(View view) { delegate.setView(view); return this; }
         public Builder setView(EditText field) {
             input = true;
             field.setTextColor(Color.WHITE);
@@ -117,6 +118,14 @@ public final class StarkDialog {
         }
     }
 
+    private static String localizedLevel(Context c, Level level) {
+        switch (level) {
+            case CAUTION: return c.getString(R.string.stark_l10n_124);
+            case WARNING: return c.getString(R.string.stark_l10n_125);
+            default: return c.getString(R.string.stark_l10n_123);
+        }
+    }
+
     private static View header(Context c, Level level, CharSequence title) {
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -128,7 +137,7 @@ public final class StarkDialog {
         TextView mark = text(c, level == Level.NORMAL ? "●" : "▲", 14, level.accent, true);
         mark.setPadding(0, 0, dp(c, 10), 0);
         bar.addView(mark);
-        TextView tag = text(c, level.label, 12, level.accent, true);
+        TextView tag = text(c, localizedLevel(c, level), 12, level.accent, true);
         tag.setLetterSpacing(0.08f);
         bar.addView(tag, new LinearLayout.LayoutParams(0, -2, 1));
         TextView orbital = text(c, "ORBITAL", 11, level.accent, true);
@@ -139,7 +148,7 @@ public final class StarkDialog {
         body.setPadding(dp(c, 24), dp(c, 14), dp(c, 24), dp(c, 4));
         TextView heading = text(c, title, 22, Color.WHITE, true);
         body.addView(heading);
-        TextView brand = text(c, "STARK SYSTEMS  •  OPERATOR INTERFACE", 10, MUTED, true);
+        TextView brand = text(c, c.getString(R.string.stark_l10n_126), 10, MUTED, true);
         brand.setLetterSpacing(0.06f);
         brand.setPadding(0, dp(c, 5), 0, dp(c, 10));
         body.addView(brand);
@@ -186,7 +195,7 @@ public final class StarkDialog {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(c, 3), dp(c, 34));
         bp.rightMargin = dp(c, 12); row.addView(bar, bp);
         LinearLayout body = new LinearLayout(c); body.setOrientation(LinearLayout.VERTICAL);
-        body.addView(text(c, level.label, 10, level.accent, true));
+        body.addView(text(c, localizedLevel(c, level), 10, level.accent, true));
         TextView content = text(c, message, 14, Color.WHITE, false);
         content.setMaxWidth(dp(c, 420)); body.addView(content);
         row.addView(body);

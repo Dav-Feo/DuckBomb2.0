@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stark_l10n_001" formatted="false">"VERSIONE 2.0"</string>
+    <string name="stark_l10n_002" formatted="false">"SISTEMA DI GIOCO SOFTAIR"</string>
+    <string name="stark_l10n_003" formatted="false">"PROGETTATO E SVILUPPATO DA"</string>
+    <string name="stark_l10n_004" formatted="false">"NUOVA PARTITA"</string>
+    <string name="stark_l10n_005" formatted="false">"IMPOSTAZIONI"</string>
+    <string name="stark_l10n_006" formatted="false">"DIAGNOSTICA DISPOSITIVO"</string>
+    <string name="stark_l10n_007" formatted="false">"STORICO SESSIONI"</string>
+    <string name="stark_l10n_008" formatted="false">"● SISTEMA PRONTO"</string>
+    <string name="stark_l10n_009" formatted="false">"Logo ORBITAL"</string>
+    <string name="stark_l10n_010" formatted="false">"Logo ORBITAL"</string>
+    <string name="stark_l10n_011" formatted="false">"CONFIGURAZIONE PARTITA"</string>
+    <string name="stark_l10n_012" formatted="false">"CONFIGURA LA SESSIONE DI GIOCO"</string>
+    <string name="stark_l10n_013" formatted="false">"NOME PARTITA"</string>
+    <string name="stark_l10n_014" formatted="false">"DURATA PARTITA (MINUTI)"</string>
+    <string name="stark_l10n_015" formatted="false">"RITARDO AVVIO (SECONDI)"</string>
+    <string name="stark_l10n_016" formatted="false">"PROFILI DI GIOCO"</string>
+    <string name="stark_l10n_017" formatted="false">"CARICA / GESTISCI PROFILI"</string>
+    <string name="stark_l10n_018" formatted="false">"SALVA COME PROFILO"</string>
+    <string name="stark_l10n_019" formatted="false">"INFORMAZIONI SESSIONE"</string>
+    <string name="stark_l10n_020" formatted="false">"MODALITÀ DI GIOCO"</string>
+    <string name="stark_l10n_021" formatted="false">"CONNESSIONE"</string>
+    <string name="stark_l10n_022" formatted="false">"● OFFLINE"</string>
+    <string name="stark_l10n_023" formatted="false">"TORNA AL MENU"</string>
+    <string name="stark_l10n_024" formatted="false">"SALVA CONFIGURAZIONE"</string>
+    <string name="stark_l10n_025" formatted="false">"PREPARA PARTITA"</string>
+    <string name="stark_l10n_026" formatted="false">"MODALITÀ CONFIGURAZIONE"</string>
+    <string name="stark_l10n_027" formatted="false">"OPERAZIONE IN CORSO"</string>
+    <string name="stark_l10n_028" formatted="false">"TEMPO RIMANENTE"</string>
+    <string name="stark_l10n_029" formatted="false">"IN ATTESA DELLA LUCE VERDE"</string>
+    <string name="stark_l10n_030" formatted="false">"TERMINALE DI GIOCO"</string>
+    <string name="stark_l10n_031" formatted="false">"CANCELLA"</string>
+    <string name="stark_l10n_032" formatted="false">"Cancella ultimo carattere"</string>
+    <string name="stark_l10n_033" formatted="false">"INVIA"</string>
+    <string name="stark_l10n_034" formatted="false">"TERMINA SESSIONE"</string>
+    <string name="stark_l10n_035" formatted="false">"STATO HARDWARE"</string>
+    <string name="stark_l10n_036" formatted="false">"BATTERIA"</string>
+    <string name="stark_l10n_037" formatted="false">"TEMP. BATTERIA"</string>
+    <string name="stark_l10n_038" formatted="false">"RAM USATA / TOTALE"</string>
+    <string name="stark_l10n_039" formatted="false">"MEMORIA LIBERA / TOTALE"</string>
+    <string name="stark_l10n_040" formatted="false">"STATO SISTEMA"</string>
+    <string name="stark_l10n_041" formatted="false">"USCITE AUDIO"</string>
+    <string name="stark_l10n_042" formatted="false">"DISPOSITIVO"</string>
+    <string name="stark_l10n_043" formatted="false">"TEMPO DI ATTIVITÀ"</string>
+    <string name="stark_l10n_044" formatted="false">"AGGIORNA DIAGNOSTICA"</string>
+    <string name="stark_l10n_045" formatted="false">"REGISTRI DI SISTEMA"</string>
+    <string name="stark_l10n_046" formatted="false">"AGGIORNATO --:--:--"</string>
+    <string name="stark_l10n_047" formatted="false">"IMPOSTAZIONI DI SISTEMA"</string>
+    <string name="stark_l10n_048" formatted="false">"SCHERMO E AUDIO"</string>
+    <string name="stark_l10n_049" formatted="false">"Luminosità"</string>
+    <string name="stark_l10n_050" formatted="false">"Volume app"</string>
+    <string name="stark_l10n_051" formatted="false">"PROVA AUDIO"</string>
+    <string name="stark_l10n_052" formatted="false">"Solo anteprima audio; si applica anche il volume multimediale."</string>
+    <string name="stark_l10n_053" formatted="false">"PREFERENZE DI SISTEMA"</string>
+    <string name="stark_l10n_054" formatted="false">"Animazione di avvio"</string>
+    <string name="stark_l10n_055" formatted="false">"Voce di benvenuto"</string>
+    <string name="stark_l10n_056" formatted="false">"Annunci vocali"</string>
+    <string name="stark_l10n_057" formatted="false">"Mantieni acceso lo schermo del menu"</string>
+    <string name="stark_l10n_058" formatted="false">"Lo schermo di gioco resta acceso."</string>
+    <string name="stark_l10n_059" formatted="false">"EDIZIONE ANDROID"</string>
+    <string name="stark_l10n_060" formatted="false">"RIPRISTINA PREDEFINITI"</string>
+    <string name="stark_l10n_061" formatted="false">"ANTEPRIMA RISULTATO / NON ATTIVA"</string>
+    <string name="stark_l10n_062" formatted="false">"MISSIONE COMPLETATA"</string>
+    <string name="stark_l10n_063" formatted="false">"OBIETTIVO COMPLETATO"</string>
+    <string name="stark_l10n_064" formatted="false">"DURATA IMPOSTATA"</string>
+    <string name="stark_l10n_065" formatted="false">"TEMPO GIOCATO"</string>
+    <string name="stark_l10n_066" formatted="false">"PAUSE"</string>
+    <string name="stark_l10n_067" formatted="false">"SESSIONI TOTALI"</string>
+    <string name="stark_l10n_068" formatted="false">"COMPLETATE"</string>
+    <string name="stark_l10n_069" formatted="false">"INTERROTTE"</string>
+    <string name="stark_l10n_070" formatted="false">"SESSIONI RECENTI"</string>
+    <string name="stark_l10n_071" formatted="false">"CANCELLA STORICO"</string>
+    <string name="stark_l10n_072" formatted="false">"ESITO SESSIONE / SIMULAZIONE LOCALE"</string>
+    <string name="stark_l10n_073" formatted="false">"MISSIONE FALLITA"</string>
+    <string name="stark_l10n_074" formatted="false">"TEMPO SCADUTO"</string>
+    <string name="stark_l10n_075" formatted="false">"BATTERIA CRITICA"</string>
+    <string name="stark_l10n_076" formatted="false">"BATTERIA SCARICA"</string>
+    <string name="stark_l10n_077" formatted="false">"OK"</string>
+    <string name="stark_l10n_078" formatted="false">"INIZIALIZZAZIONE SISTEMA..."</string>
+    <string name="stark_l10n_079" formatted="false">"SISTEMA PRONTO"</string>
+    <string name="stark_l10n_080" formatted="false">"SELEZIONA MODALITÀ"</string>
+    <string name="stark_l10n_081" formatted="false">"ANNULLA"</string>
+    <string name="stark_l10n_082" formatted="false">"Inserisci il nome della partita"</string>
+    <string name="stark_l10n_083" formatted="false">"Durata non valida"</string>
+    <string name="stark_l10n_084" formatted="false">"Inserisci una durata tra 1 e 180"</string>
+    <string name="stark_l10n_085" formatted="false">"Ritardo non valido"</string>
+    <string name="stark_l10n_086" formatted="false">"Inserisci un ritardo tra 1 e 3600"</string>
+    <string name="stark_l10n_087" formatted="false">"CONFIGURAZIONE SALVATA"</string>
+    <string name="stark_l10n_088" formatted="false">"Configurazione salvata"</string>
+    <string name="stark_l10n_089" formatted="false">"SALVA PROFILO DI GIOCO"</string>
+    <string name="stark_l10n_090" formatted="false">"Scegli il nome del profilo."</string>
+    <string name="stark_l10n_091" formatted="false">"SALVA"</string>
+    <string name="stark_l10n_092" formatted="false">"Inserisci il nome del profilo"</string>
+    <string name="stark_l10n_093" formatted="false">"AGGIORNA PROFILO"</string>
+    <string name="stark_l10n_094" formatted="false">"AGGIORNA"</string>
+    <string name="stark_l10n_095" formatted="false">"PROFILO SALVATO"</string>
+    <string name="stark_l10n_096" formatted="false">"Impossibile salvare il profilo"</string>
+    <string name="stark_l10n_097" formatted="false">"Nessun profilo salvato. Usa SALVA COME PROFILO per crearne uno."</string>
+    <string name="stark_l10n_098" formatted="false">"CHIUDI"</string>
+    <string name="stark_l10n_099" formatted="false">"Profilo non disponibile"</string>
+    <string name="stark_l10n_100" formatted="false">"ELIMINA"</string>
+    <string name="stark_l10n_101" formatted="false">"CARICA"</string>
+    <string name="stark_l10n_102" formatted="false">"PROFILO CARICATO"</string>
+    <string name="stark_l10n_103" formatted="false">"ELIMINA PROFILO"</string>
+    <string name="stark_l10n_104" formatted="false">"PROFILO ELIMINATO"</string>
+    <string name="stark_l10n_105" formatted="false">"Ripristinare schermo, audio e preferenze di sistema? La configurazione di gioco salvata non verrà modificata."</string>
+    <string name="stark_l10n_106" formatted="false">"RIPRISTINA"</string>
+    <string name="stark_l10n_107" formatted="false">"Impostazioni predefinite ripristinate"</string>
+    <string name="stark_l10n_108" formatted="false">"Volume app disattivato"</string>
+    <string name="stark_l10n_109" formatted="false">"Prova audio non disponibile"</string>
+    <string name="stark_l10n_110" formatted="false">"PRE-PARTITA"</string>
+    <string name="stark_l10n_111" formatted="false">"ANNULLA AVVIO AUTOMATICO"</string>
+    <string name="stark_l10n_112" formatted="false">"ATTIVA"</string>
+    <string name="stark_l10n_113" formatted="false">"PARTITA IN CORSO"</string>
+    <string name="stark_l10n_114" formatted="false">"TEMPO CRITICO"</string>
+    <string name="stark_l10n_115" formatted="false">"PARTITA IN STAND-BY"</string>
+    <string name="stark_l10n_116" formatted="false">"CODICE ERRATO"</string>
+    <string name="stark_l10n_117" formatted="false">"RECUPERO SESSIONE"</string>
+    <string name="stark_l10n_118" formatted="false">"SCARTA"</string>
+    <string name="stark_l10n_119" formatted="false">"RECUPERA"</string>
+    <string name="stark_l10n_120" formatted="false">"Impossibile cancellare lo storico"</string>
+    <string name="stark_l10n_121" formatted="false">"STORICO NON DISPONIBILE"</string>
+    <string name="stark_l10n_122" formatted="false">"NESSUNA SESSIONE REGISTRATA"</string>
+    <string name="stark_l10n_123" formatted="false">"CONTROLLO SISTEMA"</string>
+    <string name="stark_l10n_124" formatted="false">"ATTENZIONE SISTEMA"</string>
+    <string name="stark_l10n_125" formatted="false">"AVVISO SISTEMA"</string>
+    <string name="stark_l10n_126" formatted="false">"STARK SYSTEMS  •  INTERFACCIA OPERATORE"</string>
+    <string name="stark_l10n_127" formatted="false">"Nessun evento diagnostico registrato."</string>
+    <string name="stark_l10n_128" formatted="false">"CANCELLA REGISTRI DI SISTEMA"</string>
+    <string name="stark_l10n_129" formatted="false">"Eliminare tutti gli eventi diagnostici? Lo storico sessioni non verrà modificato."</string>
+    <string name="stark_l10n_130" formatted="false">"ESPORTA"</string>
+    <string name="stark_l10n_131" formatted="false">"Registri di sistema cancellati"</string>
+    <string name="stark_l10n_132" formatted="false">"Impossibile cancellare i registri"</string>
+    <string name="stark_l10n_133" formatted="false">"Selettore file non disponibile"</string>
+    <string name="stark_l10n_134" formatted="false">"Registri di sistema esportati"</string>
+    <string name="stark_l10n_135" formatted="false">"Esportazione fallita"</string>
+    <string name="stark_l10n_136" formatted="false">"IN CARICA"</string>
+    <string name="stark_l10n_137" formatted="false">"CARICA COMPLETA"</string>
+    <string name="stark_l10n_138" formatted="false">"ALIMENTAZIONE COLLEGATA"</string>
+    <string name="stark_l10n_139" formatted="false">"A BATTERIA"</string>
+    <string name="stark_l10n_140" formatted="false">"DISATTIVATO"</string>
+    <string name="stark_l10n_141" formatted="false">"ATTIVO / CONNESSIONE SCONOSCIUTA"</string>
+    <string name="stark_l10n_142" formatted="false">"CONNESSO"</string>
+    <string name="stark_l10n_143" formatted="false">"ATTIVO / NON CONNESSO"</string>
+    <string name="stark_l10n_144" formatted="false">"AUTORIZZAZIONE NECESSARIA"</string>
+    <string name="stark_l10n_145" formatted="false">"NON DISPONIBILE"</string>
+    <string name="stark_l10n_146" formatted="false">"ATTIVATO"</string>
+    <string name="stark_l10n_147" formatted="false">"ALTOPARLANTE INTERNO"</string>
+    <string name="stark_l10n_148" formatted="false">"AURICOLARE"</string>
+    <string name="stark_l10n_149" formatted="false">"AUDIO BLUETOOTH"</string>
+    <string name="stark_l10n_150" formatted="false">"AUDIO CABLATO"</string>
+    <string name="stark_l10n_151" formatted="false">"AUDIO USB"</string>
+    <string name="stark_l10n_152" formatted="false">"NESSUNA RILEVATA"</string>
+    <string name="stark_l10n_153" formatted="false">"LINGUA"</string>
+    <string name="stark_l10n_154" formatted="false">"SELEZIONA LINGUA"</string>
+    <string name="stark_l10n_155" formatted="false">"ENGLISH"</string>
+    <string name="stark_l10n_156" formatted="false">"ITALIANO"</string>
+    <string name="stark_l10n_157" formatted="false">"SUCCESSO"</string>
+    <string name="stark_l10n_158" formatted="false">"FALLITA"</string>
+    <string name="stark_l10n_159" formatted="false">"SCADUTA"</string>
+    <string name="stark_l10n_160" formatted="false">"LUCE VERDE AUTOMATICA"</string>
+    <string name="stark_l10n_161" formatted="false">"LUCE VERDE TRA 60 SECONDI"</string>
+    <string name="stark_l10n_162" formatted="false">"LUCE VERDE!"</string>
+    <string name="stark_l10n_163" formatted="false">"Modifica secondi"</string>
+    <string name="stark_l10n_164" formatted="false">"Luce verde automatica"</string>
+    <string name="stark_l10n_165" formatted="false">"Inserisci un ritardo da 1 a 3600 secondi."</string>
+    <string name="stark_l10n_166" formatted="false">"Annulla"</string>
+    <string name="stark_l10n_167" formatted="false">"Conferma"</string>
+    <string name="stark_l10n_168" formatted="false">"Da 1 a 3600 secondi"</string>
+    <string name="stark_l10n_169" formatted="false">"LUCE VERDE IN AUTOMATICO"</string>
+    <string name="stark_l10n_170" formatted="false">"LUCE VERDE IN"</string>
+    <string name="stark_l10n_171" formatted="false">"Terminare la sessione di gioco?"</string>
+    <string name="stark_l10n_172" formatted="false">"Cancellare definitivamente tutte le sessioni salvate?"</string>
+    <string name="stark_l10n_173" formatted="false">"BUILD ANDROID "</string>
+    <string name="stark_l10n_174" formatted="false">"Modalità di gioco: "</string>
+    <string name="stark_l10n_175" formatted="false">"Sostituire la configurazione salvata per "</string>
+    <string name="stark_l10n_176" formatted="false">"Profilo salvato: "</string>
+    <string name="stark_l10n_177" formatted="false">"  /  NON DISPONIBILE"</string>
+    <string name="stark_l10n_178" formatted="false">"\nDurata: "</string>
+    <string name="stark_l10n_179" formatted="false">" min\nRitardo avvio: "</string>
+    <string name="stark_l10n_180" formatted="false">" s\nModalità: "</string>
+    <string name="stark_l10n_181" formatted="false">"Eliminare il profilo salvato "</string>
+    <string name="stark_l10n_182" formatted="false">"MODALITÀ DI GIOCO: "</string>
+    <string name="stark_l10n_183" formatted="false">"  /  DURATA PARTITA: "</string>
+    <string name="stark_l10n_184" formatted="false">"SIMULAZIONE SOFTAIR  /  MODALITÀ: "</string>
+    <string name="stark_l10n_185" formatted="false">"È stata trovata una sessione di gioco interrotta.\n"</string>
+    <string name="stark_l10n_186" formatted="false">"\nTempo salvato: "</string>
+    <string name="stark_l10n_187" formatted="false">"\nLa sessione verrà aperta in STAND-BY."</string>
+    <string name="stark_l10n_188" formatted="false">"  /  MODALITÀ: "</string>
+    <string name="stark_l10n_189" formatted="false">"DURATA: "</string>
+    <string name="stark_l10n_190" formatted="false">"PAUSE: "</string>
+    <string name="stark_l10n_191" formatted="false">" processori logici"</string>
+    <string name="stark_l10n_192" formatted="false">"AGGIORNATO "</string>
+    <string name="stark_l10n_193" formatted="false">"\n\nEsporta per visualizzare tutti gli eventi."</string>
+    <string name="stark_l10n_194" formatted="false">"ALTRA USCITA ("</string>
+    <string name="stark_l10n_195" formatted="false">"Batteria: "</string>
+    <string name="stark_l10n_196" formatted="false">"%. Collega il dispositivo a una fonte di alimentazione."</string>
+    <string name="stark_l10n_197" formatted="false">"LUCE VERDE TRA "</string>
+    <string name="stark_l10n_198" formatted="false">" SECONDI"</string>
+</resources>

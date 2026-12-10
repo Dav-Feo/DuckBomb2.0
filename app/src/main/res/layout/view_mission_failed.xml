@@ -6,33 +6,33 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
         android:gravity="center" android:background="@drawable/menu_rounded" android:backgroundTint="#161B22" android:padding="12dp">
         <TextView android:id="@+id/resultHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-            android:text="SESSION RESULT / LOCAL SIMULATION" android:textSize="11sp" android:letterSpacing="0.12" android:textColor="#FF6666" />
+            android:text="@string/stark_l10n_072" android:textSize="11sp" android:letterSpacing="0.12" android:textColor="#FF6666" />
         <View android:id="@+id/resultAccent" android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginTop="7dp" android:background="#FF6666" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp" android:baselineAligned="false">
             <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="6dp">
                 <TextView android:id="@+id/resultSymbol" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="×" android:textSize="35sp" android:textStyle="bold" android:includeFontPadding="false" android:textColor="#FF6666" android:background="@drawable/menu_rounded" android:backgroundTint="#392222" android:importantForAccessibility="no" />
-                <TextView android:id="@+id/resultTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="5dp" android:text="MISSION FAILED" android:textColor="#FF6666" android:textSize="29sp" android:textStyle="bold" android:maxLines="2" />
-                <TextView android:id="@+id/resultReason" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="TIME EXPIRED" android:textColor="#FF6666" android:textSize="12sp" android:letterSpacing="0.1" />
+                <TextView android:id="@+id/resultTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="5dp" android:text="@string/stark_l10n_073" android:textColor="#FF6666" android:textSize="29sp" android:textStyle="bold" android:maxLines="2" />
+                <TextView android:id="@+id/resultReason" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/stark_l10n_074" android:textColor="#FF6666" android:textSize="12sp" android:letterSpacing="0.1" />
                 <TextView android:id="@+id/resultOperation" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="7dp" android:text="Operation 01" android:textColor="#FFFFFF" android:textSize="15sp" android:maxLines="1" android:ellipsize="end" />
             </LinearLayout>
             <View android:id="@+id/resultSeparator" android:layout_width="1dp" android:layout_height="120dp" android:background="#392222" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
             <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="6dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="TIME REMAINING" android:textSize="12sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/stark_l10n_028" android:textSize="12sp" android:textColor="#8B949E" />
                 <TextView android:id="@+id/resultTime" android:layout_width="match_parent" android:layout_height="78dp" android:gravity="center" android:text="00:00" android:textSize="66sp" android:fontFamily="monospace" android:textStyle="bold" android:textColor="#FF6666" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="24sp" android:autoSizeMaxTextSize="66sp" android:autoSizeStepGranularity="2sp" />
             </LinearLayout>
         </LinearLayout>
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#30363D" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/menu_rounded" android:backgroundTint="#0D1117" android:layout_marginEnd="6dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="CONFIGURED" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/stark_l10n_064" android:textSize="10sp" android:textColor="#8B949E" />
                 <TextView android:id="@+id/resultDuration" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="20:00" android:textSize="21sp" android:textStyle="bold" android:fontFamily="monospace" android:textColor="#FFFFFF" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/menu_rounded" android:backgroundTint="#0D1117" android:layout_marginEnd="6dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="PLAYED" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/stark_l10n_065" android:textSize="10sp" android:textColor="#8B949E" />
                 <TextView android:id="@+id/resultPlayed" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="20:00" android:textSize="21sp" android:textStyle="bold" android:fontFamily="monospace" android:textColor="#FFFFFF" />
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/menu_rounded" android:backgroundTint="#0D1117" android:layout_marginEnd="0dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="PAUSES" android:textSize="10sp" android:textColor="#8B949E" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/stark_l10n_066" android:textSize="10sp" android:textColor="#8B949E" />
                 <TextView android:id="@+id/resultPauses" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="0" android:textSize="21sp" android:textStyle="bold" android:fontFamily="monospace" android:textColor="#FFFFFF" />
             </LinearLayout>
         </LinearLayout>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stark_l10n_001" formatted="false">"VERSION 2.0"</string>
+    <string name="stark_l10n_002" formatted="false">"AIRSOFT GAME SYSTEM"</string>
+    <string name="stark_l10n_003" formatted="false">"DESIGNED &amp; DEVELOPED BY"</string>
+    <string name="stark_l10n_004" formatted="false">"NEW GAME"</string>
+    <string name="stark_l10n_005" formatted="false">"SETTINGS"</string>
+    <string name="stark_l10n_006" formatted="false">"DEVICE DIAGNOSTICS"</string>
+    <string name="stark_l10n_007" formatted="false">"SESSION LOG"</string>
+    <string name="stark_l10n_008" formatted="false">"● SYSTEM READY"</string>
+    <string name="stark_l10n_009" formatted="false">"Orbital logo"</string>
+    <string name="stark_l10n_010" formatted="false">"ORBITAL logo"</string>
+    <string name="stark_l10n_011" formatted="false">"GAME CONFIGURATION"</string>
+    <string name="stark_l10n_012" formatted="false">"CONFIGURE YOUR GAME SESSION"</string>
+    <string name="stark_l10n_013" formatted="false">"GAME NAME"</string>
+    <string name="stark_l10n_014" formatted="false">"GAME DURATION (MINUTES)"</string>
+    <string name="stark_l10n_015" formatted="false">"START DELAY (SECONDS)"</string>
+    <string name="stark_l10n_016" formatted="false">"GAME PRESETS"</string>
+    <string name="stark_l10n_017" formatted="false">"LOAD / MANAGE PRESETS"</string>
+    <string name="stark_l10n_018" formatted="false">"SAVE AS PRESET"</string>
+    <string name="stark_l10n_019" formatted="false">"SESSION INFORMATION"</string>
+    <string name="stark_l10n_020" formatted="false">"GAME MODE"</string>
+    <string name="stark_l10n_021" formatted="false">"CONNECTION"</string>
+    <string name="stark_l10n_022" formatted="false">"● OFFLINE"</string>
+    <string name="stark_l10n_023" formatted="false">"BACK TO MENU"</string>
+    <string name="stark_l10n_024" formatted="false">"SAVE CONFIGURATION"</string>
+    <string name="stark_l10n_025" formatted="false">"PREPARE GAME"</string>
+    <string name="stark_l10n_026" formatted="false">"CONFIGURATION MODE"</string>
+    <string name="stark_l10n_027" formatted="false">"CURRENT OPERATION"</string>
+    <string name="stark_l10n_028" formatted="false">"TIME REMAINING"</string>
+    <string name="stark_l10n_029" formatted="false">"WAITING FOR GREEN LIGHT"</string>
+    <string name="stark_l10n_030" formatted="false">"GAME TERMINAL"</string>
+    <string name="stark_l10n_031" formatted="false">"CLEAR"</string>
+    <string name="stark_l10n_032" formatted="false">"Backspace"</string>
+    <string name="stark_l10n_033" formatted="false">"SUBMIT"</string>
+    <string name="stark_l10n_034" formatted="false">"END SESSION"</string>
+    <string name="stark_l10n_035" formatted="false">"HARDWARE STATUS"</string>
+    <string name="stark_l10n_036" formatted="false">"BATTERY"</string>
+    <string name="stark_l10n_037" formatted="false">"BATTERY TEMP."</string>
+    <string name="stark_l10n_038" formatted="false">"RAM USED / TOTAL"</string>
+    <string name="stark_l10n_039" formatted="false">"STORAGE FREE / TOTAL"</string>
+    <string name="stark_l10n_040" formatted="false">"SYSTEM STATUS"</string>
+    <string name="stark_l10n_041" formatted="false">"AUDIO OUTPUTS"</string>
+    <string name="stark_l10n_042" formatted="false">"DEVICE"</string>
+    <string name="stark_l10n_043" formatted="false">"UPTIME"</string>
+    <string name="stark_l10n_044" formatted="false">"REFRESH DIAGNOSTICS"</string>
+    <string name="stark_l10n_045" formatted="false">"SYSTEM LOGS"</string>
+    <string name="stark_l10n_046" formatted="false">"UPDATED --:--:--"</string>
+    <string name="stark_l10n_047" formatted="false">"SYSTEM SETTINGS"</string>
+    <string name="stark_l10n_048" formatted="false">"DISPLAY &amp; AUDIO"</string>
+    <string name="stark_l10n_049" formatted="false">"Brightness"</string>
+    <string name="stark_l10n_050" formatted="false">"App volume"</string>
+    <string name="stark_l10n_051" formatted="false">"TEST AUDIO"</string>
+    <string name="stark_l10n_052" formatted="false">"Audio preview only; media volume also applies."</string>
+    <string name="stark_l10n_053" formatted="false">"SYSTEM PREFERENCES"</string>
+    <string name="stark_l10n_054" formatted="false">"Startup animation"</string>
+    <string name="stark_l10n_055" formatted="false">"Startup welcome voice"</string>
+    <string name="stark_l10n_056" formatted="false">"Voice announcements"</string>
+    <string name="stark_l10n_057" formatted="false">"Keep menu screen awake"</string>
+    <string name="stark_l10n_058" formatted="false">"Session screen remains awake."</string>
+    <string name="stark_l10n_059" formatted="false">"ANDROID EDITION"</string>
+    <string name="stark_l10n_060" formatted="false">"RESET DEFAULTS"</string>
+    <string name="stark_l10n_061" formatted="false">"RESULT PREVIEW / NOT ACTIVE"</string>
+    <string name="stark_l10n_062" formatted="false">"MISSION SUCCESS"</string>
+    <string name="stark_l10n_063" formatted="false">"OBJECTIVE COMPLETED"</string>
+    <string name="stark_l10n_064" formatted="false">"CONFIGURED"</string>
+    <string name="stark_l10n_065" formatted="false">"PLAYED"</string>
+    <string name="stark_l10n_066" formatted="false">"PAUSES"</string>
+    <string name="stark_l10n_067" formatted="false">"TOTAL SESSIONS"</string>
+    <string name="stark_l10n_068" formatted="false">"COMPLETED"</string>
+    <string name="stark_l10n_069" formatted="false">"ENDED EARLY"</string>
+    <string name="stark_l10n_070" formatted="false">"RECENT SESSIONS"</string>
+    <string name="stark_l10n_071" formatted="false">"CLEAR HISTORY"</string>
+    <string name="stark_l10n_072" formatted="false">"SESSION RESULT / LOCAL SIMULATION"</string>
+    <string name="stark_l10n_073" formatted="false">"MISSION FAILED"</string>
+    <string name="stark_l10n_074" formatted="false">"TIME EXPIRED"</string>
+    <string name="stark_l10n_075" formatted="false">"CRITICAL BATTERY"</string>
+    <string name="stark_l10n_076" formatted="false">"LOW BATTERY"</string>
+    <string name="stark_l10n_077" formatted="false">"ACKNOWLEDGE"</string>
+    <string name="stark_l10n_078" formatted="false">"INITIALIZING SYSTEM..."</string>
+    <string name="stark_l10n_079" formatted="false">"SYSTEM READY"</string>
+    <string name="stark_l10n_080" formatted="false">"SELECT GAME MODE"</string>
+    <string name="stark_l10n_081" formatted="false">"CANCEL"</string>
+    <string name="stark_l10n_082" formatted="false">"Enter a game name"</string>
+    <string name="stark_l10n_083" formatted="false">"Invalid duration"</string>
+    <string name="stark_l10n_084" formatted="false">"Enter a duration between 1 and 180"</string>
+    <string name="stark_l10n_085" formatted="false">"Invalid delay"</string>
+    <string name="stark_l10n_086" formatted="false">"Enter a delay between 1 and 3600"</string>
+    <string name="stark_l10n_087" formatted="false">"CONFIGURATION SAVED"</string>
+    <string name="stark_l10n_088" formatted="false">"Configuration saved successfully"</string>
+    <string name="stark_l10n_089" formatted="false">"SAVE GAME PRESET"</string>
+    <string name="stark_l10n_090" formatted="false">"Choose a profile name."</string>
+    <string name="stark_l10n_091" formatted="false">"SAVE"</string>
+    <string name="stark_l10n_092" formatted="false">"Enter a preset name"</string>
+    <string name="stark_l10n_093" formatted="false">"UPDATE PRESET"</string>
+    <string name="stark_l10n_094" formatted="false">"UPDATE"</string>
+    <string name="stark_l10n_095" formatted="false">"PRESET SAVED"</string>
+    <string name="stark_l10n_096" formatted="false">"Could not save preset"</string>
+    <string name="stark_l10n_097" formatted="false">"No saved profiles. Use SAVE AS PRESET to create one."</string>
+    <string name="stark_l10n_098" formatted="false">"CLOSE"</string>
+    <string name="stark_l10n_099" formatted="false">"Profile unavailable"</string>
+    <string name="stark_l10n_100" formatted="false">"DELETE"</string>
+    <string name="stark_l10n_101" formatted="false">"LOAD"</string>
+    <string name="stark_l10n_102" formatted="false">"PRESET LOADED"</string>
+    <string name="stark_l10n_103" formatted="false">"DELETE PRESET"</string>
+    <string name="stark_l10n_104" formatted="false">"PRESET DELETED"</string>
+    <string name="stark_l10n_105" formatted="false">"Reset display, audio and system preferences? Your saved game configuration will not be changed."</string>
+    <string name="stark_l10n_106" formatted="false">"RESET"</string>
+    <string name="stark_l10n_107" formatted="false">"Default settings restored"</string>
+    <string name="stark_l10n_108" formatted="false">"App volume is muted"</string>
+    <string name="stark_l10n_109" formatted="false">"Sound test unavailable"</string>
+    <string name="stark_l10n_110" formatted="false">"PRE-GAME"</string>
+    <string name="stark_l10n_111" formatted="false">"CANCEL AUTO START"</string>
+    <string name="stark_l10n_112" formatted="false">"ACTIVE"</string>
+    <string name="stark_l10n_113" formatted="false">"GAME IN PROGRESS"</string>
+    <string name="stark_l10n_114" formatted="false">"TIME CRITICAL"</string>
+    <string name="stark_l10n_115" formatted="false">"GAME ON STANDBY"</string>
+    <string name="stark_l10n_116" formatted="false">"INCORRECT CODE"</string>
+    <string name="stark_l10n_117" formatted="false">"SESSION RECOVERY"</string>
+    <string name="stark_l10n_118" formatted="false">"DISCARD"</string>
+    <string name="stark_l10n_119" formatted="false">"RECOVER"</string>
+    <string name="stark_l10n_120" formatted="false">"Could not clear history"</string>
+    <string name="stark_l10n_121" formatted="false">"HISTORY UNAVAILABLE"</string>
+    <string name="stark_l10n_122" formatted="false">"NO SESSIONS RECORDED"</string>
+    <string name="stark_l10n_123" formatted="false">"SYSTEM CONTROL"</string>
+    <string name="stark_l10n_124" formatted="false">"SYSTEM CAUTION"</string>
+    <string name="stark_l10n_125" formatted="false">"SYSTEM WARNING"</string>
+    <string name="stark_l10n_126" formatted="false">"STARK SYSTEMS  •  OPERATOR INTERFACE"</string>
+    <string name="stark_l10n_127" formatted="false">"No diagnostic events recorded."</string>
+    <string name="stark_l10n_128" formatted="false">"CLEAR SYSTEM LOGS"</string>
+    <string name="stark_l10n_129" formatted="false">"Delete all diagnostic events? Session history will not be affected."</string>
+    <string name="stark_l10n_130" formatted="false">"EXPORT"</string>
+    <string name="stark_l10n_131" formatted="false">"System logs cleared"</string>
+    <string name="stark_l10n_132" formatted="false">"Could not clear logs"</string>
+    <string name="stark_l10n_133" formatted="false">"No file picker available"</string>
+    <string name="stark_l10n_134" formatted="false">"System logs exported"</string>
+    <string name="stark_l10n_135" formatted="false">"Export failed"</string>
+    <string name="stark_l10n_136" formatted="false">"CHARGING"</string>
+    <string name="stark_l10n_137" formatted="false">"FULL"</string>
+    <string name="stark_l10n_138" formatted="false">"PLUGGED IN"</string>
+    <string name="stark_l10n_139" formatted="false">"ON BATTERY"</string>
+    <string name="stark_l10n_140" formatted="false">"DISABLED"</string>
+    <string name="stark_l10n_141" formatted="false">"ENABLED / CONNECTION UNKNOWN"</string>
+    <string name="stark_l10n_142" formatted="false">"CONNECTED"</string>
+    <string name="stark_l10n_143" formatted="false">"ENABLED / NOT CONNECTED"</string>
+    <string name="stark_l10n_144" formatted="false">"PERMISSION REQUIRED"</string>
+    <string name="stark_l10n_145" formatted="false">"NOT AVAILABLE"</string>
+    <string name="stark_l10n_146" formatted="false">"ENABLED"</string>
+    <string name="stark_l10n_147" formatted="false">"INTERNAL SPEAKER"</string>
+    <string name="stark_l10n_148" formatted="false">"EARPIECE"</string>
+    <string name="stark_l10n_149" formatted="false">"BLUETOOTH AUDIO"</string>
+    <string name="stark_l10n_150" formatted="false">"WIRED AUDIO"</string>
+    <string name="stark_l10n_151" formatted="false">"USB AUDIO"</string>
+    <string name="stark_l10n_152" formatted="false">"NONE REPORTED"</string>
+    <string name="stark_l10n_153" formatted="false">"LANGUAGE"</string>
+    <string name="stark_l10n_154" formatted="false">"SELECT LANGUAGE"</string>
+    <string name="stark_l10n_155" formatted="false">"ENGLISH"</string>
+    <string name="stark_l10n_156" formatted="false">"ITALIANO"</string>
+    <string name="stark_l10n_157" formatted="false">"SUCCESS"</string>
+    <string name="stark_l10n_158" formatted="false">"FAILED"</string>
+    <string name="stark_l10n_159" formatted="false">"EXPIRED"</string>
+    <string name="stark_l10n_160" formatted="false">"AUTOMATIC GREEN LIGHT"</string>
+    <string name="stark_l10n_161" formatted="false">"GREEN LIGHT IN 60 SECONDS"</string>
+    <string name="stark_l10n_162" formatted="false">"GREEN LIGHT!"</string>
+    <string name="stark_l10n_163" formatted="false">"Edit seconds"</string>
+    <string name="stark_l10n_164" formatted="false">"Automatic green light"</string>
+    <string name="stark_l10n_165" formatted="false">"Enter a delay from 1 to 3600 seconds."</string>
+    <string name="stark_l10n_166" formatted="false">"Cancel"</string>
+    <string name="stark_l10n_167" formatted="false">"Confirm"</string>
+    <string name="stark_l10n_168" formatted="false">"From 1 to 3600 seconds"</string>
+    <string name="stark_l10n_169" formatted="false">"AUTOMATIC GREEN LIGHT"</string>
+    <string name="stark_l10n_170" formatted="false">"GREEN LIGHT IN"</string>
+    <string name="stark_l10n_171" formatted="false">"End the game session?"</string>
+    <string name="stark_l10n_172" formatted="false">"Permanently delete all saved sessions?"</string>
+    <string name="stark_l10n_173" formatted="false">"ANDROID BUILD "</string>
+    <string name="stark_l10n_174" formatted="false">"Game mode: "</string>
+    <string name="stark_l10n_175" formatted="false">"Replace the saved configuration for "</string>
+    <string name="stark_l10n_176" formatted="false">"Preset saved: "</string>
+    <string name="stark_l10n_177" formatted="false">"  /  UNAVAILABLE"</string>
+    <string name="stark_l10n_178" formatted="false">"\nDuration: "</string>
+    <string name="stark_l10n_179" formatted="false">" min\nStart delay: "</string>
+    <string name="stark_l10n_180" formatted="false">" s\nMode: "</string>
+    <string name="stark_l10n_181" formatted="false">"Delete the saved profile "</string>
+    <string name="stark_l10n_182" formatted="false">"GAME MODE: "</string>
+    <string name="stark_l10n_183" formatted="false">"  /  GAME DURATION: "</string>
+    <string name="stark_l10n_184" formatted="false">"AIRSOFT SIMULATION  /  GAME MODE: "</string>
+    <string name="stark_l10n_185" formatted="false">"An interrupted local game session was found.\n"</string>
+    <string name="stark_l10n_186" formatted="false">"\nSaved time: "</string>
+    <string name="stark_l10n_187" formatted="false">"\nThe session will open in STANDBY."</string>
+    <string name="stark_l10n_188" formatted="false">"  /  MODE: "</string>
+    <string name="stark_l10n_189" formatted="false">"DURATION: "</string>
+    <string name="stark_l10n_190" formatted="false">"PAUSES: "</string>
+    <string name="stark_l10n_191" formatted="false">" logical processors"</string>
+    <string name="stark_l10n_192" formatted="false">"UPDATED "</string>
+    <string name="stark_l10n_193" formatted="false">"\n\nExport to view all events."</string>
+    <string name="stark_l10n_194" formatted="false">"OTHER OUTPUT ("</string>
+    <string name="stark_l10n_195" formatted="false">"Battery: "</string>
+    <string name="stark_l10n_196" formatted="false">"%. Connect the device to a power source."</string>
+    <string name="stark_l10n_197" formatted="false">"GREEN LIGHT IN "</string>
+    <string name="stark_l10n_198" formatted="false">" SECONDS"</string>
+</resources>

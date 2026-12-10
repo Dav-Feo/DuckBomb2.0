@@ -15,7 +15,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends StarkLocalizedActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ValueAnimator animator;
     private View brandContainer;
@@ -55,7 +55,7 @@ public class SplashActivity extends AppCompatActivity {
             brandContainer.animate().alpha(1f).setDuration(1000).start();
             progress.setProgress(0);
             percentage.setText("0%");
-            loading.setText("INITIALIZING SYSTEM...");
+            loading.setText(getString(R.string.stark_l10n_078));
             animator = ValueAnimator.ofInt(0, 100);
             animator.setDuration(2200);
             animator.setInterpolator(new LinearInterpolator());
@@ -63,14 +63,14 @@ public class SplashActivity extends AppCompatActivity {
                 int value = (int) animation.getAnimatedValue();
                 progress.setProgress(value);
                 percentage.setText(value + "%");
-                if (value == 100) loading.setText("SYSTEM READY");
+                if (value == 100) loading.setText(getString(R.string.stark_l10n_079));
             });
             animator.start();
             handler.postDelayed(() -> { delayFinished = true; maybeOpenMenu(); }, 2500);
         } else {
             progress.setProgress(100);
             percentage.setText("100%");
-            loading.setText("SYSTEM READY");
+            loading.setText(getString(R.string.stark_l10n_079));
         }
         if (welcomeEnabled) playWelcome();
         maybeOpenMenu();
