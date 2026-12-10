@@ -15,9 +15,9 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/stark_launcher"
+        android:icon="@drawable/stark_orbital"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/stark_launcher"
+        android:roundIcon="@drawable/stark_orbital"
         android:supportsRtl="true"
         android:theme="@style/Theme.DuckBomb">
 
