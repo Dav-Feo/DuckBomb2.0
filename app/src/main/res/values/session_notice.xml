@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_notice_sending">SESSION ID: SENDING</string>
+    <string name="session_notice_ok">SESSION ID: RECEIPT CONFIRMED</string>
+    <string name="session_notice_no_ip">SESSION ID: PRIVATE IP NOT SET</string>
+    <string name="session_notice_no_wifi">SESSION ID: LOCAL WI-FI UNAVAILABLE</string>
+    <string name="session_notice_failed">SESSION ID: NO CONFIRMED RECEIPT</string>
+    <string name="session_notice_unknown">SESSION ID: RECEIPT UNKNOWN</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="public_label_check_button">VERIFY SESSION ID</string>
+    <string name="public_label_check_match">ID matches</string>
+    <string name="public_label_check_mismatch">ID does not match</string>
+    <string name="public_label_check_unavailable">ID unavailable</string>
+    <string name="public_label_result_match_title">ID MATCHES</string>
+    <string name="public_label_result_mismatch_title">ID DOES NOT MATCH</string>
+    <string name="public_label_result_summary">Characters entered: %1$d\nLocal checks: %2$d\nMatches: %3$d\nMismatches: %4$d\n\nStatistics for the current screen. The timer continues.</string>
+    <string name="public_label_result_preview">RESULT PREVIEW — TIMER CONTINUES</string>
+</resources>

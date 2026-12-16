@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="public_label_check_button">VERIFICA ID PARTITA</string>
+    <string name="public_label_check_match">ID corrispondente</string>
+    <string name="public_label_check_mismatch">ID non corrispondente</string>
+    <string name="public_label_check_unavailable">ID non disponibile</string>
+    <string name="public_label_result_match_title">ID CORRISPONDENTE</string>
+    <string name="public_label_result_mismatch_title">ID NON CORRISPONDENTE</string>
+    <string name="public_label_result_summary">Caratteri inseriti: %1$d\nVerifiche locali: %2$d\nCorrispondenti: %3$d\nNon corrispondenti: %4$d\n\nStatistiche della schermata corrente. Il timer continua.</string>
+    <string name="public_label_result_preview">ANTEPRIMA ESITO — IL TIMER CONTINUA</string>
+</resources>

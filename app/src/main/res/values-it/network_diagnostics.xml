@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="diag_network_title">DIAGNOSTICA RETE</string>
+    <string name="diag_network_ssid">SSID</string>
+    <string name="diag_network_ip">IPv4 LOCALE</string>
+    <string name="diag_network_rssi">SEGNALE</string>
+    <string name="diag_network_unavailable">N/D</string>
+    <string name="diag_ref_label">IP CODE TERMINAL</string>
+    <string name="diag_ref_unset">Non impostato</string>
+    <string name="diag_ref_edit">MODIFICA IP</string>
+    <string name="diag_ref_title">IP Code Terminal</string>
+    <string name="diag_ref_help">Indirizzo IPv4 privato del terminale che visualizza gli ID partita pubblici.</string>
+    <string name="diag_ref_cancel">ANNULLA</string>
+    <string name="diag_ref_clear">CANCELLA</string>
+    <string name="diag_ref_save">SALVA</string>
+    <string name="diag_ref_invalid">Inserisci un indirizzo IPv4 privato valido.</string>
+</resources>

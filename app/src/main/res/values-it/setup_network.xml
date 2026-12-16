@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_network_title">WI-FI LOCALE</string>
+    <string name="setup_network_unknown">● Stato non disponibile</string>
+    <string name="setup_network_disabled">● Wi-Fi disattivato</string>
+    <string name="setup_network_disconnected">● Wi-Fi non connesso</string>
+    <string name="setup_network_connected">● Wi-Fi connesso</string>
+    <string name="setup_network_reference">IP terminale: %1$s</string>
+    <string name="setup_network_unset">Non impostato</string>
+</resources>

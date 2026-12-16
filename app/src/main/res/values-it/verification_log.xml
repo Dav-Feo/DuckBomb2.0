@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="verification_log_open">SESSIONE APERTA</string><string name="verification_log_match">Puzzle: risposta corretta</string><string name="verification_log_mismatch">Puzzle: risposta errata</string><string name="verification_log_snapshot">Alla verifica: %1$s giocato · %2$s residuo · pause: %3$d</string></resources>

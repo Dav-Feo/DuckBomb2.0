@@ -63,6 +63,12 @@ public class GameActivity extends StarkLocalizedActivity {
     private long sessionOpenedAt;
     private int sessionPauses;
     private boolean sessionPlayed, sessionRecorded;
+    private String sessionNoticeStatus = "IDLE";
+    // Public label verification only; never used to change the session clock or result.
+    private String publicSessionLabel = "";
+    private int publicLabelFeedback;
+    private boolean publicResultVisible;
+    private boolean publicResultMatches;
     private boolean leavingSession;
     private long lastCheckpoint = -1L, lastBatteryCheck = -1L;
     private State checkpointState;
@@ -109,6 +115,8 @@ public class GameActivity extends StarkLocalizedActivity {
             sessionPauses = saved.getInt("logPauses", 0);
             sessionPlayed = saved.getBoolean("logPlayed", false);
             sessionRecorded = saved.getBoolean("logRecorded", false);
+            sessionNoticeStatus = saved.getString("sessionNoticeStatus", "IDLE");
+            if ("SENDING".equals(sessionNoticeStatus)) sessionNoticeStatus = "UNKNOWN";
         }
         if (saved == null && getIntent().hasExtra("recoverSessionId")) {
             SessionRecoveryStore.Entry entry=SessionRecoveryStore.read(this);
@@ -117,10 +125,18 @@ public class GameActivity extends StarkLocalizedActivity {
                 sessionOpenedAt=entry.opened; totalMs=entry.total; remainingMs=entry.remaining;
                 sessionPauses=entry.pauses; delaySeconds=entry.delay; sessionPlayed=true;
                 gameMode=entry.mode;
+                if (gameMode == GameMode.STANDARD) sessionNoticeStatus = "UNKNOWN";
                 deadlineMs=0; state=State.PAUSED;
                 SystemLogStore.record(this,"RECOVERY","Session restored in standby",null);
             } else {
                 finish(); return;
+            }
+        }
+        if (gameMode == GameMode.STANDARD && sessionPlayed) {
+            android.content.SharedPreferences labels = getSharedPreferences("public_session_label", MODE_PRIVATE);
+            if (sessionId.equals(labels.getString("session", ""))) {
+                String previous = labels.getString("label", "");
+                if (PublicLabelCheck.valid(previous)) publicSessionLabel = previous;
             }
         }
         // A recreated screen must never automatically resume a running simulation.
@@ -170,7 +186,10 @@ public class GameActivity extends StarkLocalizedActivity {
     private void setupKeyboardPreview() {
         previewCode = findViewById(R.id.txtPreviewCode);
         submit = findViewById(R.id.btnPreviewSubmit);
-        submit.setOnClickListener(v -> submitTrainingAnswer());
+        submit.setOnClickListener(v -> {
+            if (gameMode == GameMode.STANDARD) checkPublicLabel();
+            else submitTrainingAnswer();
+        });
         ViewGroup keyboard = findViewById(R.id.keyboardPreview);
         for (int i = 0; i < keyboard.getChildCount(); i++) {
             ViewGroup row = (ViewGroup) keyboard.getChildAt(i);
@@ -210,10 +229,27 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void updateSubmit() {
-        boolean enabled = state == State.ACTIVE && gameMode == GameMode.TRAINING
-                && previewInput.length() == 6;
+        boolean supported = gameMode == GameMode.TRAINING
+                || (gameMode == GameMode.STANDARD && PublicLabelCheck.valid(publicSessionLabel));
+        boolean enabled = state == State.ACTIVE && !publicResultVisible && supported && previewInput.length() == 6;
         submit.setEnabled(enabled);
         submit.setAlpha(enabled ? 1f : 0.55f);
+    }
+
+    private void checkPublicLabel() {
+        if (gameMode != GameMode.STANDARD || state != State.ACTIVE
+                || previewInput.length() != 6 || !PublicLabelCheck.valid(publicSessionLabel)) return;
+        boolean matches = PublicLabelCheck.matches(publicSessionLabel, previewInput.toString());
+        publicLabelFeedback = matches ? R.string.public_label_check_match : R.string.public_label_check_mismatch;
+        // Independent, immutable puzzle verification metadata for the local history.
+        long observedRemaining = Math.max(0L, Math.min(totalMs, deadlineMs - SystemClock.elapsedRealtime()));
+        if (!SessionLogStore.recordVerification(this, sessionId, sessionName, sessionOpenedAt,
+                totalMs, totalMs - observedRemaining, sessionPauses, gameMode, matches)) {
+            SystemLogStore.record(this, "SESSION LOG", "Verification metadata write failed", null);
+        }
+        showPublicResultPresentation(matches);
+        previewInput.setLength(0);
+        updateKeyboardPreview();
     }
 
     private boolean isResult() {
@@ -264,6 +300,10 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void primaryAction() {
+        if (publicResultVisible) {
+            returnToMenu(); // Explicit user action from the result screen.
+            return;
+        }
         State before = state;
         refresh();
         if (before != state) return;
@@ -304,9 +344,12 @@ public class GameActivity extends StarkLocalizedActivity {
             remainingMs = Math.max(0, deadlineMs - now);
             if (remainingMs == 0) state = State.EXPIRED;
         }
+        boolean firstStandardStart = state == State.ACTIVE && !sessionPlayed
+                && gameMode == GameMode.STANDARD;
         if (state == State.ACTIVE || state == State.PAUSED || isResult()) {
             sessionPlayed = true;
         }
+        if (firstStandardStart) publishSessionNotice();
         updateGameAudio();
         long shown = state == State.PRE_GAME ? Math.max(0, deadlineMs - now) : remainingMs;
         int color = WHITE;
@@ -346,9 +389,18 @@ public class GameActivity extends StarkLocalizedActivity {
         status.setTextColor(state == State.STANDBY ? AMBER : color);
         message.setText(hint);
         message.setTextColor(state == State.STANDBY ? AMBER : color);
-        detail.setText(state == State.PRE_GAME
+        String modeDetail = state == State.PRE_GAME
                 ? getString(R.string.stark_l10n_182) + gameMode.name() + getString(R.string.stark_l10n_183) + formatTime(remainingMs)
-                : getString(R.string.stark_l10n_184) + gameMode.name());
+                : getString(R.string.stark_l10n_184) + gameMode.name();
+        if (gameMode == GameMode.STANDARD && sessionPlayed) {
+            modeDetail += "\n" + getString(sessionNoticeStatusResource());
+            if (!PublicLabelCheck.valid(publicSessionLabel)) {
+                modeDetail += " · " + getString(R.string.public_label_check_unavailable);
+            } else if (publicLabelFeedback != 0) {
+                modeDetail += " · " + getString(publicLabelFeedback);
+            }
+        }
+        setTextIfChanged(detail, modeDetail);
         long denominator = state == State.PRE_GAME ? preGameMs : totalMs;
         progress.setProgress((int) Math.max(0, Math.min(1000,
                 Math.round(1000.0 * shown / Math.max(1L, denominator)))));
@@ -357,8 +409,8 @@ public class GameActivity extends StarkLocalizedActivity {
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
         // The local keyboard is visible only during active play.
-        keyboardPanel.setVisibility(state == State.ACTIVE ? View.VISIBLE : View.GONE);
-        end.setVisibility(isResult() ? View.GONE : View.VISIBLE);
+        keyboardPanel.setVisibility(state == State.ACTIVE && !publicResultVisible ? View.VISIBLE : View.GONE);
+        end.setVisibility(isResult() || publicResultVisible ? View.GONE : View.VISIBLE);
         updateSubmit();
         renderResultPanel();
         if (isResult()) {
@@ -369,46 +421,111 @@ public class GameActivity extends StarkLocalizedActivity {
         }
     }
 
+    // Display-only session metadata; the result never changes the game state.
+    private void publishSessionNotice() {
+        sessionNoticeStatus = "SENDING";
+        publicSessionLabel = SessionNoticeTransport.newIdentifier();
+        getSharedPreferences("public_session_label", MODE_PRIVATE).edit()
+                .putString("session", sessionId).putString("label", publicSessionLabel).apply();
+        final String identifier = publicSessionLabel;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final SessionNoticePublisher.Result result = SessionNoticePublisher.publish(app, identifier);
+            SystemLogStore.record(app, "SESSION NOTICE", result.name(), null);
+            handler.post(() -> {
+                if (isFinishing() || isDestroyed() || leavingSession) return;
+                sessionNoticeStatus = result.name();
+                // The normal tick renders this status without affecting play.
+            });
+        }, "session-notice").start();
+    }
+
+    private int sessionNoticeStatusResource() {
+        switch (sessionNoticeStatus) {
+            case "SENDING": return R.string.session_notice_sending;
+            case "ACKNOWLEDGED": return R.string.session_notice_ok;
+            case "NOT_CONFIGURED": return R.string.session_notice_no_ip;
+            case "NO_LOCAL_WIFI": return R.string.session_notice_no_wifi;
+            case "FAILED": return R.string.session_notice_failed;
+            default: return R.string.session_notice_unknown;
+        }
+    }
+
     // Display the result of the local software puzzle or elapsed session.
     private void renderResultPanel() {
-        boolean showResult = isResult();
+        boolean showResult = isResult() || publicResultVisible;
         if (!showResult) {
             gameBody.setVisibility(View.VISIBLE);
             resultPanel.setVisibility(View.GONE);
             return;
         }
-        boolean success = state == State.SUCCESS;
-        int accent = success ? GREEN : Color.rgb(255, 102, 102);
-        int dark = success ? Color.rgb(38, 50, 37) : Color.rgb(57, 34, 34);
+        boolean success = publicResultVisible && !isResult() ? publicResultMatches : state == State.SUCCESS;
+        if (publicResultVisible) primary.setText(R.string.stark_l10n_023);
         primary.setBackgroundTintList(ColorStateList.valueOf(success
                 ? Color.rgb(53, 71, 45) : Color.rgb(99, 44, 44)));
         if (resultPanel.getVisibility() == View.VISIBLE) return;
-        TextView heading = resultPanel.findViewById(R.id.resultHeading);
-        TextView symbol = resultPanel.findViewById(R.id.resultSymbol);
-        TextView title = resultPanel.findViewById(R.id.resultTitle);
-        TextView reason = resultPanel.findViewById(R.id.resultReason);
-        TextView time = resultPanel.findViewById(R.id.resultTime);
+        populateResultPresentation(resultPanel, success, publicResultVisible && !isResult()
+                ? !publicResultMatches : state == State.INCORRECT);
+        gameBody.setVisibility(View.GONE);
+        resultPanel.setAlpha(0f);
+        resultPanel.setVisibility(View.VISIBLE);
+        resultPanel.animate().alpha(1f).setDuration(350L).start();
+    }
+
+    // Shared presentation: reads the local session statistics without changing them.
+    private void populateResultPresentation(View panel, boolean success, boolean incorrect) {
+        int accent = success ? GREEN : Color.rgb(255, 102, 102);
+        int dark = success ? Color.rgb(38, 50, 37) : Color.rgb(57, 34, 34);
+        TextView heading = panel.findViewById(R.id.resultHeading);
+        TextView symbol = panel.findViewById(R.id.resultSymbol);
+        TextView title = panel.findViewById(R.id.resultTitle);
+        TextView reason = panel.findViewById(R.id.resultReason);
+        TextView time = panel.findViewById(R.id.resultTime);
         heading.setTextColor(accent);
         symbol.setText(success ? "✓" : "×");
         symbol.setTextColor(accent);
         symbol.setBackgroundTintList(ColorStateList.valueOf(dark));
         title.setText(success ? getString(R.string.stark_l10n_062) : getString(R.string.stark_l10n_073));
         title.setTextColor(accent);
-        reason.setText(success ? getString(R.string.stark_l10n_063) : state == State.INCORRECT
+        reason.setText(success ? getString(R.string.stark_l10n_063) : incorrect
                 ? getString(R.string.stark_l10n_116) : getString(R.string.stark_l10n_074));
         reason.setTextColor(accent);
         time.setText(formatTime(remainingMs));
         time.setTextColor(accent);
-        resultPanel.findViewById(R.id.resultAccent).setBackgroundColor(accent);
-        resultPanel.findViewById(R.id.resultSeparator).setBackgroundColor(dark);
-        resultOperation.setText(sessionName);
-        resultDuration.setText(formatTime(totalMs));
-        resultPlayed.setText(formatTime(Math.max(0L, Math.min(totalMs, totalMs - remainingMs))));
-        resultPauses.setText(String.valueOf(sessionPauses));
-        gameBody.setVisibility(View.GONE);
-        resultPanel.setAlpha(0f);
-        resultPanel.setVisibility(View.VISIBLE);
-        resultPanel.animate().alpha(1f).setDuration(350L).start();
+        panel.findViewById(R.id.resultAccent).setBackgroundColor(accent);
+        panel.findViewById(R.id.resultSeparator).setBackgroundColor(dark);
+        ((TextView) panel.findViewById(R.id.resultOperation)).setText(sessionName);
+        ((TextView) panel.findViewById(R.id.resultDuration)).setText(formatTime(totalMs));
+        ((TextView) panel.findViewById(R.id.resultPlayed)).setText(formatTime(Math.max(0L, Math.min(totalMs, totalMs - remainingMs))));
+        ((TextView) panel.findViewById(R.id.resultPauses)).setText(String.valueOf(sessionPauses));
+    }
+
+    // Full-screen presentation only. The session clock and recorded outcome are unchanged.
+    private void showPublicResultPresentation(boolean matches) {
+        if (publicResultVisible || isFinishing()) return;
+        publicResultMatches = matches;
+        publicResultVisible = true;
+        refresh();
+        if (!publicResultVisible) return;
+        if (matches) {
+            playSuccessBeeps(true);
+        } else {
+            playLocalAudio(R.raw.sfx_explosion);
+            playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
+        }
+    }
+
+    private void stopPublicResultAudio() {
+        handler.removeCallbacksAndMessages(successAudioToken);
+        releaseVoice();
+        if (gameTone != null) gameTone.stopTone();
+    }
+
+    private void dismissPublicResultPresentation() {
+        if (!publicResultVisible) return;
+        publicResultVisible = false;
+        stopPublicResultAudio();
+        resultPanel.setVisibility(View.GONE);
     }
 
     private void saveCheckpoint(boolean force) {
@@ -432,6 +549,7 @@ public class GameActivity extends StarkLocalizedActivity {
         lastAudioSecond = second;
 
         if (previous == State.ACTIVE && (state == State.EXPIRED || state == State.INCORRECT)) {
+            dismissPublicResultPresentation();
             playLocalAudio(R.raw.sfx_explosion);
             playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
             return;
@@ -447,6 +565,7 @@ public class GameActivity extends StarkLocalizedActivity {
             }
             return;
         }
+        if (publicResultVisible) return;
         // If a session starts at an announcement mark, announce it once.
         if (previous == State.STANDBY || previous == State.PRE_GAME) {
             playAnnouncement(second);
@@ -539,6 +658,10 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void playSuccessBeeps() {
+        playSuccessBeeps(false);
+    }
+
+    private void playSuccessBeeps(boolean preview) {
         handler.removeCallbacksAndMessages(successAudioToken);
         releaseVoice();
         if (gameTone == null) return;
@@ -546,7 +669,9 @@ public class GameActivity extends StarkLocalizedActivity {
         long start = SystemClock.uptimeMillis();
         for (int i = 0; i < 7; i++) {
             handler.postAtTime(() -> {
-                if (foreground && state == State.SUCCESS && !leavingSession) {
+                if (foreground && !leavingSession && (preview
+                        ? publicResultVisible
+                        : state == State.SUCCESS)) {
                     playGameTone(ToneGenerator.TONE_DTMF_2, 200);
                 }
             }, successAudioToken, start + i * 300L);
@@ -618,6 +743,7 @@ public class GameActivity extends StarkLocalizedActivity {
         tick.run();
     }
     @Override protected void onStop() {
+        dismissPublicResultPresentation();
         foreground = false;
         handler.removeCallbacks(tick);
         if (!leavingSession && !isFinishing()) {
@@ -648,6 +774,7 @@ public class GameActivity extends StarkLocalizedActivity {
         out.putInt("logPauses", sessionPauses);
         out.putBoolean("logPlayed", sessionPlayed);
         out.putBoolean("logRecorded", sessionRecorded);
+        out.putString("sessionNoticeStatus", sessionNoticeStatus);
         super.onSaveInstanceState(out);
     }
     private void enableFullscreen() {

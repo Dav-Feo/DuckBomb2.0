@@ -9,6 +9,14 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.wifi.WifiInfo;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import android.net.RouteInfo;
+import android.widget.Button;
 import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
 import android.os.BatteryManager;
@@ -18,6 +26,10 @@ import android.os.StatFs;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.ProgressBar;
+import android.widget.EditText;
+import android.text.InputType;
+import androidx.appcompat.app.AlertDialog;
+import android.content.DialogInterface;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import java.text.SimpleDateFormat;
@@ -29,6 +41,11 @@ import java.util.Set;
 public class DiagnosticsActivity extends StarkLocalizedActivity {
     private static final String NA = "N/A";
     private static final int EXPORT_LOGS = 801;
+    private static final String REFERENCE_PREFS = "diagnostic_reference";
+    private static final String REFERENCE_KEY = "ipv4_note";
+
+    private boolean gatewayTestRunning;
+    private int gatewayTestGeneration;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,6 +54,8 @@ public class DiagnosticsActivity extends StarkLocalizedActivity {
         findViewById(R.id.btnDiagnosticsBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnRefreshDiagnostics).setOnClickListener(v -> refreshDiagnostics());
         findViewById(R.id.btnSystemLogs).setOnClickListener(v -> showLogs());
+        findViewById(R.id.btnDiagReference).setOnClickListener(v -> editReference());
+        findViewById(R.id.btnGatewayTest).setOnClickListener(v -> testWifiGateway());
     }
 
     @Override protected void onResume() {
@@ -45,12 +64,86 @@ public class DiagnosticsActivity extends StarkLocalizedActivity {
         enableFullscreen();
     }
 
+    @Override protected void onPause() {
+        super.onPause();
+        gatewayTestGeneration++;
+        gatewayTestRunning = false;
+        Button button = findViewById(R.id.btnGatewayTest);
+        button.setEnabled(true);
+        button.setText(R.string.diag_gateway_test);
+    }
+
+    // User-initiated network health test of the Wi-Fi gateway only.
+    // No application messages, saved peer address or game state are involved.
+    private void testWifiGateway() {
+        if (gatewayTestRunning) return;
+        final Button button = findViewById(R.id.btnGatewayTest);
+        final int generation = ++gatewayTestGeneration;
+        gatewayTestRunning = true;
+        button.setEnabled(false);
+        button.setText(R.string.diag_gateway_testing);
+        new Thread(() -> {
+            String result;
+            boolean success = false;
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                LinkProperties wifi = null;
+                if (cm != null) {
+                    for (Network network : cm.getAllNetworks()) {
+                        NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                        if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                            wifi = cm.getLinkProperties(network);
+                            if (wifi != null) break;
+                        }
+                    }
+                }
+                if (wifi == null) {
+                    result = getString(R.string.diag_gateway_no_wifi);
+                } else {
+                    InetAddress gateway = null;
+                    for (RouteInfo route : wifi.getRoutes()) {
+                        if (route.isDefaultRoute() && route.getGateway() instanceof Inet4Address
+                                && !route.getGateway().isAnyLocalAddress()) {
+                            gateway = route.getGateway();
+                            break;
+                        }
+                    }
+                    String ifaceName = wifi.getInterfaceName();
+                    NetworkInterface iface = ifaceName == null ? null : NetworkInterface.getByName(ifaceName);
+                    if (gateway == null || iface == null) {
+                        result = getString(R.string.diag_gateway_unavailable);
+                    } else {
+                        success = gateway.isReachable(iface, 1, 2000);
+                        result = getString(success ? R.string.diag_gateway_ok : R.string.diag_gateway_no_reply,
+                                gateway.getHostAddress());
+                    }
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                result = getString(R.string.diag_gateway_error);
+            }
+            final String message = result;
+            final boolean responded = success;
+            runOnUiThread(() -> {
+                if (generation != gatewayTestGeneration || isFinishing() || isDestroyed()) return;
+                gatewayTestRunning = false;
+                button.setEnabled(true);
+                button.setText(R.string.diag_gateway_test);
+                StarkDialog.builder(this, responded ? StarkDialog.Level.NORMAL : StarkDialog.Level.CAUTION,
+                        getString(R.string.diag_gateway_title))
+                        .setMessage(message)
+                        .setPositiveButton(getString(android.R.string.ok), null).show();
+            });
+        }, "wifi-gateway-diagnostic").start();
+    }
+
     private void refreshDiagnostics() {
         battery();
         memory();
         storage();
         put(R.id.diagCpu, Runtime.getRuntime().availableProcessors() + getString(R.string.stark_l10n_191));
         put(R.id.diagWifi, wifiStatus());
+        wifiDetails();
+        refreshReference();
         put(R.id.diagBluetooth, bluetoothStatus());
         put(R.id.diagAudio, audioDevices());
         put(R.id.diagAndroid, Build.VERSION.RELEASE + " / API " + Build.VERSION.SDK_INT);
@@ -58,6 +151,59 @@ public class DiagnosticsActivity extends StarkLocalizedActivity {
         long seconds = SystemClock.elapsedRealtime() / 1000;
         put(R.id.diagUptime, String.format(Locale.US, "%dd %02dh %02dm", seconds / 86400, (seconds / 3600) % 24, (seconds / 60) % 60));
         put(R.id.diagUpdated, getString(R.string.stark_l10n_192) + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+    }
+
+    // Local Wi-Fi destination for a public session notice; no remote control.
+    private String referenceValue() {
+        return getSharedPreferences(REFERENCE_PREFS, MODE_PRIVATE)
+                .getString(REFERENCE_KEY, "");
+    }
+
+    private void refreshReference() {
+        String value = referenceValue();
+        put(R.id.diagReferenceIp, value.isEmpty()
+                ? getString(R.string.diag_ref_unset) : value);
+    }
+
+    private boolean validReference(String value) {
+        String[] parts = value.split("\\.", -1);
+        if (parts.length != 4) return false;
+        for (String part : parts) {
+            if (!part.matches("[0-9]{1,3}")) return false;
+            if (Integer.parseInt(part) > 255) return false;
+            if (part.length() > 1 && part.charAt(0) == '0') return false;
+        }
+        return SessionNoticePublisher.privateAddress(value) != null;
+    }
+
+    private void editReference() {
+        EditText field = new EditText(this);
+        field.setSingleLine(true);
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setHint("192.168.1.25");
+        field.setText(referenceValue());
+        field.setSelection(field.length());
+        AlertDialog dialog = StarkDialog.builder(this, StarkDialog.Level.NORMAL,
+                getString(R.string.diag_ref_title))
+                .setMessage(getString(R.string.diag_ref_help))
+                .setView(field)
+                .setNegativeButton(getString(R.string.diag_ref_cancel), null)
+                .setNeutralButton(getString(R.string.diag_ref_clear), (d, w) -> {
+                    getSharedPreferences(REFERENCE_PREFS, MODE_PRIVATE).edit().remove(REFERENCE_KEY).apply();
+                    refreshReference();
+                })
+                .setPositiveButton(getString(R.string.diag_ref_save), null).show();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String value = field.getText().toString().trim();
+            if (!validReference(value)) {
+                field.setError(getString(R.string.diag_ref_invalid));
+                return;
+            }
+            getSharedPreferences(REFERENCE_PREFS, MODE_PRIVATE).edit()
+                    .putString(REFERENCE_KEY, value).apply();
+            refreshReference();
+            dialog.dismiss();
+        });
     }
 
     private void showLogs() {
@@ -159,6 +305,52 @@ public class DiagnosticsActivity extends StarkLocalizedActivity {
             }
             return getString(R.string.stark_l10n_143);
         } catch (SecurityException e) { return getString(R.string.stark_l10n_144); }
+    }
+
+    // Local, read-only diagnostics. No network traffic is generated.
+    private void wifiDetails() {
+        String unavailable = getString(R.string.diag_network_unavailable);
+        put(R.id.diagWifiSsid, unavailable);
+        put(R.id.diagWifiIp, unavailable);
+        put(R.id.diagWifiRssi, unavailable);
+        try {
+            WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (wifi == null || !wifi.isWifiEnabled() || cm == null) return;
+            Network wifiNetwork = null;
+            for (Network network : cm.getAllNetworks()) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                    wifiNetwork = network;
+                    break;
+                }
+            }
+            if (wifiNetwork == null) return;
+            LinkProperties props = cm.getLinkProperties(wifiNetwork);
+            if (props != null) {
+                for (LinkAddress link : props.getLinkAddresses()) {
+                    if (link.getAddress() instanceof Inet4Address && !link.getAddress().isLoopbackAddress()) {
+                        put(R.id.diagWifiIp, link.getAddress().getHostAddress());
+                        break;
+                    }
+                }
+            }
+            WifiInfo info = wifi.getConnectionInfo();
+            if (info == null) return;
+            int rssi = info.getRssi();
+            if (rssi > -127 && rssi <= 0) {
+                put(R.id.diagWifiRssi, rssi + " dBm");
+            }
+            String ssid = info.getSSID();
+            if (ssid != null && !ssid.isEmpty() && !"<unknown ssid>".equalsIgnoreCase(ssid)) {
+                if (ssid.length() >= 2 && ssid.charAt(0) == '"' && ssid.charAt(ssid.length() - 1) == '"') {
+                    ssid = ssid.substring(1, ssid.length() - 1);
+                }
+                if (!ssid.isEmpty()) put(R.id.diagWifiSsid, ssid);
+            }
+        } catch (RuntimeException ignored) {
+            // Some Android builds restrict Wi-Fi information. Keep unavailable values.
+        }
     }
 
     private String bluetoothStatus() {

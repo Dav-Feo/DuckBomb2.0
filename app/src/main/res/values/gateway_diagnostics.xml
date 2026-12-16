@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_gateway_test">TEST CONNECTION</string>
+    <string name="diag_gateway_testing">TESTING…</string>
+    <string name="diag_gateway_title">WI-FI GATEWAY TEST</string>
+    <string name="diag_gateway_no_wifi">No Wi-Fi connection. Connect to a Wi-Fi network and try again.</string>
+    <string name="diag_gateway_unavailable">IPv4 gateway or Wi-Fi interface unavailable.</string>
+    <string name="diag_gateway_ok">Gateway %1$s responded. This checks the local Wi-Fi gateway only.</string>
+    <string name="diag_gateway_no_reply">No response from gateway %1$s. The gateway may block echo requests. This does not prove that Wi-Fi is down.</string>
+    <string name="diag_gateway_error">The network test could not be completed. Refresh diagnostics and try again.</string>
+</resources>

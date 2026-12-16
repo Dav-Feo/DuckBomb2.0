@@ -1,6 +1,5 @@
 package it.stark.duckbomb;
 
-import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -10,7 +9,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -53,11 +51,15 @@ public class SessionLogActivity extends StarkLocalizedActivity {
             rows.addView(text(getString(R.string.stark_l10n_121), 16, AMBER, true));
             return;
         }
-        int count = 0;
-        for (SessionLogStore.Entry e : entries) if (e.completed) count++;
+        int count = 0, endedEarly = 0;
+        for (SessionLogStore.Entry e : entries) {
+            SessionLogPresentation display = presentation(e);
+            if (!display.hasResult) continue;
+            if (display.completed) count++; else endedEarly++;
+        }
         total.setText(String.valueOf(entries.size()));
         completed.setText(String.valueOf(count));
-        early.setText(String.valueOf(entries.size() - count));
+        early.setText(String.valueOf(endedEarly));
         if (entries.isEmpty()) {
             TextView empty = text(getString(R.string.stark_l10n_122), 16, MUTED, true);
             empty.setGravity(Gravity.CENTER); empty.setPadding(0, dp(24), 0, dp(24));
@@ -77,22 +79,32 @@ public class SessionLogActivity extends StarkLocalizedActivity {
             header.setGravity(Gravity.CENTER_VERTICAL);
             TextView name = text(e.name, 16, Color.WHITE, true);
             header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-            String outcomeLabel = e.completed ? getString(R.string.stark_l10n_068) : getString(R.string.stark_l10n_069);
-            int outcomeColor = e.completed ? GREEN : AMBER;
-            if ("SUCCESS".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_062); outcomeColor = GREEN; }
-            else if ("INCORRECT".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_116); outcomeColor = Color.rgb(255, 102, 102); }
-            else if ("EXPIRED".equals(e.outcome)) { outcomeLabel = getString(R.string.stark_l10n_074); outcomeColor = Color.rgb(255, 102, 102); }
+            SessionLogPresentation display = presentation(e);
+            String outcomeLabel = display.completed ? getString(R.string.stark_l10n_068) : getString(R.string.stark_l10n_069);
+            int outcomeColor = display.completed ? GREEN : AMBER;
+            if ("SUCCESS".equals(display.outcome)) { outcomeLabel = getString(R.string.stark_l10n_062); outcomeColor = GREEN; }
+            else if ("INCORRECT".equals(display.outcome)) { outcomeLabel = getString(R.string.stark_l10n_116); outcomeColor = Color.rgb(255, 102, 102); }
+            else if ("EXPIRED".equals(display.outcome)) { outcomeLabel = getString(R.string.stark_l10n_074); outcomeColor = Color.rgb(255, 102, 102); }
+            if (!display.hasResult) { outcomeLabel = getString(R.string.verification_log_open); outcomeColor = MUTED; }
             TextView outcome = text(outcomeLabel, 11, outcomeColor, true);
             outcome.setPadding(dp(8), 0, 0, 0); header.addView(outcome);
             card.addView(header);
             card.addView(text(date.format(new Date(e.openedAt)) + getString(R.string.stark_l10n_188) + e.mode, 12, MUTED, false));
             LinearLayout detail = new LinearLayout(this);
             detail.setPadding(0, dp(4), 0, 0);
-            detail.addView(text(getString(R.string.stark_l10n_189) + duration(e.playedMs) + " / " + duration(e.plannedMs),
+            detail.addView(text(getString(R.string.stark_l10n_189) + duration(display.playedMs) + " / " + duration(e.plannedMs),
                     12, Color.WHITE, false), new LinearLayout.LayoutParams(0, -2, 1));
-            detail.addView(text(getString(R.string.stark_l10n_190) + e.pauses, 12, MUTED, false));
+            detail.addView(text(getString(R.string.stark_l10n_190) + display.pauses, 12, MUTED, false));
             card.addView(detail);
+
         }
+    }
+
+    // Read-only historical presentation; never changes the stored clock outcome.
+    private SessionLogPresentation presentation(SessionLogStore.Entry e) {
+        return SessionLogPresentation.from(e.mode, e.outcome, e.verification,
+                e.finalized, e.completed, e.plannedMs, e.playedMs, e.pauses,
+                e.verificationPlayedMs, e.verificationPauses);
     }
 
     private TextView text(String value, int sp, int color, boolean bold) {

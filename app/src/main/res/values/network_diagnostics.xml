@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="diag_network_title">NETWORK DIAGNOSTICS</string>
+    <string name="diag_network_ssid">SSID</string>
+    <string name="diag_network_ip">LOCAL IPv4</string>
+    <string name="diag_network_rssi">SIGNAL</string>
+    <string name="diag_network_unavailable">N/A</string>
+    <string name="diag_ref_label">CODE TERMINAL IP</string>
+    <string name="diag_ref_unset">Not set</string>
+    <string name="diag_ref_edit">EDIT IP</string>
+    <string name="diag_ref_title">Code Terminal IP</string>
+    <string name="diag_ref_help">Private IPv4 address of the display terminal for public session identifiers.</string>
+    <string name="diag_ref_cancel">CANCEL</string>
+    <string name="diag_ref_clear">CLEAR</string>
+    <string name="diag_ref_save">SAVE</string>
+    <string name="diag_ref_invalid">Enter a valid private IPv4 address.</string>
+</resources>

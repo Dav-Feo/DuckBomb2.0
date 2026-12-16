@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_gateway_test">TEST CONNESSIONE</string>
+    <string name="diag_gateway_testing">TEST IN CORSO…</string>
+    <string name="diag_gateway_title">TEST GATEWAY WI-FI</string>
+    <string name="diag_gateway_no_wifi">Wi-Fi non connesso. Collegati a una rete Wi-Fi e riprova.</string>
+    <string name="diag_gateway_unavailable">Gateway IPv4 o interfaccia Wi-Fi non disponibile.</string>
+    <string name="diag_gateway_ok">Il gateway %1$s ha risposto. Il test riguarda soltanto il gateway Wi-Fi locale.</string>
+    <string name="diag_gateway_no_reply">Nessuna risposta dal gateway %1$s. Il gateway potrebbe bloccare le richieste echo. Il risultato non dimostra che il Wi-Fi sia disconnesso.</string>
+    <string name="diag_gateway_error">Impossibile completare il test di rete. Aggiorna la diagnostica e riprova.</string>
+</resources>

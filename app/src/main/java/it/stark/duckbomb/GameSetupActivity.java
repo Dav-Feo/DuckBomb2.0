@@ -4,6 +4,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.wifi.WifiManager;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.Log;
@@ -76,6 +80,47 @@ public class GameSetupActivity extends StarkLocalizedActivity {
         findViewById(R.id.btnPrepare).setOnClickListener(v -> saveConfiguration(true));
         findViewById(R.id.btnSavePreset).setOnClickListener(v -> promptSavePreset());
         findViewById(R.id.btnLoadPreset).setOnClickListener(v -> showPresets());
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        refreshLocalNetworkInfo();
+    }
+
+    // Read-only local diagnostics: no sockets, no remote checks, no session actions.
+    private void refreshLocalNetworkInfo() {
+        TextView wifiStatus = findViewById(R.id.txtSetupWifiStatus);
+        TextView reference = findViewById(R.id.txtSetupReference);
+        String note = getSharedPreferences("diagnostic_reference", MODE_PRIVATE)
+                .getString("ipv4_note", "");
+        reference.setText(getString(R.string.setup_network_reference,
+                note.isEmpty() ? getString(R.string.setup_network_unset) : note));
+        int message = R.string.setup_network_unknown;
+        int color = 0xFF8B949E;
+        try {
+            WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (wifi != null && !wifi.isWifiEnabled()) {
+                message = R.string.setup_network_disabled;
+                color = 0xFFFFC078;
+            } else if (wifi != null && cm != null) {
+                message = R.string.setup_network_disconnected;
+                color = 0xFFFFC078;
+                for (Network network : cm.getAllNetworks()) {
+                    NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                    if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                        message = R.string.setup_network_connected;
+                        color = 0xFF91AA78;
+                        break;
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+            message = R.string.setup_network_unknown;
+            color = 0xFF8B949E;
+        }
+        wifiStatus.setText(message);
+        wifiStatus.setTextColor(color);
     }
 
     // Preserve the keyboard layout fix verified on the tablet.
@@ -290,6 +335,10 @@ public class GameSetupActivity extends StarkLocalizedActivity {
         c.hide(WindowInsetsCompat.Type.systemBars());
     }
     @Override public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus); if (hasFocus) enableFullscreen();
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enableFullscreen();
+            if (root != null) refreshLocalNetworkInfo();
+        }
     }
 }

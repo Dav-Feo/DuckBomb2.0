@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_network_title">LOCAL WI-FI</string>
+    <string name="setup_network_unknown">● Status unavailable</string>
+    <string name="setup_network_disabled">● Wi-Fi disabled</string>
+    <string name="setup_network_disconnected">● Wi-Fi not connected</string>
+    <string name="setup_network_connected">● Wi-Fi connected</string>
+    <string name="setup_network_reference">Terminal IP: %1$s</string>
+    <string name="setup_network_unset">Not set</string>
+</resources>

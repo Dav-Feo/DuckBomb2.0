@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_notice_sending">ID PARTITA: INVIO IN CORSO</string>
+    <string name="session_notice_ok">ID PARTITA: RICEZIONE CONFERMATA</string>
+    <string name="session_notice_no_ip">ID PARTITA: IP PRIVATO NON IMPOSTATO</string>
+    <string name="session_notice_no_wifi">ID PARTITA: WI-FI LOCALE NON DISPONIBILE</string>
+    <string name="session_notice_failed">ID PARTITA: RICEZIONE NON CONFERMATA</string>
+    <string name="session_notice_unknown">ID PARTITA: RICEZIONE NON VERIFICATA</string>
+</resources>
