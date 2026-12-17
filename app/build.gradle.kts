@@ -12,8 +12,8 @@ android {
         applicationId = "it.stark.duckbomb"
         minSdk = 29
         targetSdk = 37
-        versionCode = 111
-        versionName = "1.0.11"
+        versionCode = 113
+        versionName = "1.0.13"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

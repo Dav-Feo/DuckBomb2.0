@@ -16,7 +16,32 @@ final class SessionNoticePublisher {
     enum Result { NOT_CONFIGURED, NO_LOCAL_WIFI, ACKNOWLEDGED, FAILED }
     private SessionNoticePublisher() {}
 
+    /** Tracks the single in-flight socket so ending the local session cancels pending I/O. */
+    static final class Attempt {
+        private boolean cancelled;
+        private Socket socket;
+
+        synchronized boolean attach(Socket candidate) {
+            if (cancelled) return false;
+            socket = candidate;
+            return true;
+        }
+        synchronized boolean isCancelled() { return cancelled; }
+        synchronized void cancel() {
+            cancelled = true;
+            if (socket != null) {
+                try { socket.close(); } catch (java.io.IOException ignored) {}
+                socket = null;
+            }
+        }
+    }
+
     static Result publish(Context context, String identifier) {
+        return publish(context, identifier, new Attempt());
+    }
+
+    static Result publish(Context context, String identifier, Attempt attempt) {
+        if (attempt.isCancelled()) return Result.FAILED;
         String configured = context.getSharedPreferences("diagnostic_reference", Context.MODE_PRIVATE)
                 .getString("ipv4_note", "");
         byte[] destination = privateAddress(configured);
@@ -25,6 +50,7 @@ final class SessionNoticePublisher {
             ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return Result.NO_LOCAL_WIFI;
             for (Network network : cm.getAllNetworks()) {
+                if (attempt.isCancelled()) return Result.FAILED;
                 NetworkCapabilities caps = cm.getNetworkCapabilities(network);
                 if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
                 LinkProperties links = cm.getLinkProperties(network);
@@ -40,8 +66,10 @@ final class SessionNoticePublisher {
                 }
                 if (!onLink) continue;
                 try (Socket socket = network.getSocketFactory().createSocket()) {
+                    if (!attempt.attach(socket)) return Result.FAILED;
                     socket.connect(new InetSocketAddress(InetAddress.getByAddress(destination),
                             SessionNoticeTransport.PORT), 2000);
+                    if (attempt.isCancelled()) return Result.FAILED;
                     return SessionNoticeTransport.publish(socket, identifier)
                             ? Result.ACKNOWLEDGED : Result.FAILED;
                 }

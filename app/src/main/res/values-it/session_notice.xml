@@ -6,4 +6,5 @@
     <string name="session_notice_no_wifi">ID PARTITA: WI-FI LOCALE NON DISPONIBILE</string>
     <string name="session_notice_failed">ID PARTITA: RICEZIONE NON CONFERMATA</string>
     <string name="session_notice_unknown">ID PARTITA: RICEZIONE NON VERIFICATA</string>
+    <string name="session_notice_retrying">NUOVO TENTATIVO AUTOMATICO</string>
 </resources>

@@ -64,11 +64,13 @@ public class GameActivity extends StarkLocalizedActivity {
     private int sessionPauses;
     private boolean sessionPlayed, sessionRecorded;
     private String sessionNoticeStatus = "IDLE";
-    // Public label verification only; never used to change the session clock or result.
+    private static final long SESSION_NOTICE_RETRY_MS = 3000L;
+    private long nextSessionNoticeAttempt;
+    private SessionNoticePublisher.Attempt sessionNoticeAttempt;
+    private String lastLoggedNoticeResult = "";
+    // Public label for the local software puzzle in Standard mode.
     private String publicSessionLabel = "";
     private int publicLabelFeedback;
-    private boolean publicResultVisible;
-    private boolean publicResultMatches;
     private boolean leavingSession;
     private long lastCheckpoint = -1L, lastBatteryCheck = -1L;
     private State checkpointState;
@@ -231,24 +233,19 @@ public class GameActivity extends StarkLocalizedActivity {
     private void updateSubmit() {
         boolean supported = gameMode == GameMode.TRAINING
                 || (gameMode == GameMode.STANDARD && PublicLabelCheck.valid(publicSessionLabel));
-        boolean enabled = state == State.ACTIVE && !publicResultVisible && supported && previewInput.length() == 6;
+        boolean enabled = state == State.ACTIVE && supported && previewInput.length() == 6;
         submit.setEnabled(enabled);
         submit.setAlpha(enabled ? 1f : 0.55f);
     }
 
     private void checkPublicLabel() {
+        refresh(); // Deadline takes priority over a late answer, just as in Training.
         if (gameMode != GameMode.STANDARD || state != State.ACTIVE
                 || previewInput.length() != 6 || !PublicLabelCheck.valid(publicSessionLabel)) return;
         boolean matches = PublicLabelCheck.matches(publicSessionLabel, previewInput.toString());
         publicLabelFeedback = matches ? R.string.public_label_check_match : R.string.public_label_check_mismatch;
-        // Independent, immutable puzzle verification metadata for the local history.
-        long observedRemaining = Math.max(0L, Math.min(totalMs, deadlineMs - SystemClock.elapsedRealtime()));
-        if (!SessionLogStore.recordVerification(this, sessionId, sessionName, sessionOpenedAt,
-                totalMs, totalMs - observedRemaining, sessionPauses, gameMode, matches)) {
-            SystemLogStore.record(this, "SESSION LOG", "Verification metadata write failed", null);
-        }
-        showPublicResultPresentation(matches);
         previewInput.setLength(0);
+        completeLocalPuzzle(matches);
         updateKeyboardPreview();
     }
 
@@ -260,7 +257,12 @@ public class GameActivity extends StarkLocalizedActivity {
         refresh(); // Deadline takes priority over a late answer.
         if (state != State.ACTIVE || gameMode != GameMode.TRAINING
                 || previewInput.length() != 6) return;
-        boolean correct = "STARK1".contentEquals(previewInput);
+        completeLocalPuzzle("STARK1".contentEquals(previewInput));
+    }
+
+    // Both local game modes use the same terminal state, audio, and history path.
+    private void completeLocalPuzzle(boolean correct) {
+        if (state != State.ACTIVE) return;
         deadlineMs = 0L;
         state = correct ? State.SUCCESS : State.INCORRECT;
         refresh();
@@ -300,10 +302,6 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void primaryAction() {
-        if (publicResultVisible) {
-            returnToMenu(); // Explicit user action from the result screen.
-            return;
-        }
         State before = state;
         refresh();
         if (before != state) return;
@@ -349,7 +347,8 @@ public class GameActivity extends StarkLocalizedActivity {
         if (state == State.ACTIVE || state == State.PAUSED || isResult()) {
             sessionPlayed = true;
         }
-        if (firstStandardStart) publishSessionNotice();
+        if (firstStandardStart) initializeSessionNotice();
+        updateSessionNotice(now);
         updateGameAudio();
         long shown = state == State.PRE_GAME ? Math.max(0, deadlineMs - now) : remainingMs;
         int color = WHITE;
@@ -394,6 +393,10 @@ public class GameActivity extends StarkLocalizedActivity {
                 : getString(R.string.stark_l10n_184) + gameMode.name();
         if (gameMode == GameMode.STANDARD && sessionPlayed) {
             modeDetail += "\n" + getString(sessionNoticeStatusResource());
+            if (canPublishSessionNotice() && !"ACKNOWLEDGED".equals(sessionNoticeStatus)
+                    && !"SENDING".equals(sessionNoticeStatus)) {
+                modeDetail += " · " + getString(R.string.session_notice_retrying);
+            }
             if (!PublicLabelCheck.valid(publicSessionLabel)) {
                 modeDetail += " · " + getString(R.string.public_label_check_unavailable);
             } else if (publicLabelFeedback != 0) {
@@ -409,8 +412,8 @@ public class GameActivity extends StarkLocalizedActivity {
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
         // The local keyboard is visible only during active play.
-        keyboardPanel.setVisibility(state == State.ACTIVE && !publicResultVisible ? View.VISIBLE : View.GONE);
-        end.setVisibility(isResult() || publicResultVisible ? View.GONE : View.VISIBLE);
+        keyboardPanel.setVisibility(state == State.ACTIVE ? View.VISIBLE : View.GONE);
+        end.setVisibility(isResult() ? View.GONE : View.VISIBLE);
         updateSubmit();
         renderResultPanel();
         if (isResult()) {
@@ -421,23 +424,65 @@ public class GameActivity extends StarkLocalizedActivity {
         }
     }
 
-    // Display-only session metadata; the result never changes the game state.
-    private void publishSessionNotice() {
-        sessionNoticeStatus = "SENDING";
+    // One identifier per local session; networking never changes the session clock.
+    private void initializeSessionNotice() {
         publicSessionLabel = SessionNoticeTransport.newIdentifier();
         getSharedPreferences("public_session_label", MODE_PRIVATE).edit()
                 .putString("session", sessionId).putString("label", publicSessionLabel).apply();
+        sessionNoticeStatus = "UNKNOWN";
+        nextSessionNoticeAttempt = 0L;
+    }
+
+    private boolean canPublishSessionNotice() {
+        return foreground && !leavingSession && !isFinishing() && !isDestroyed()
+                && gameMode == GameMode.STANDARD && sessionPlayed && !sessionRecorded
+                && (state == State.ACTIVE || state == State.PAUSED)
+                && PublicLabelCheck.valid(publicSessionLabel);
+    }
+
+    private void updateSessionNotice(long now) {
+        if (!canPublishSessionNotice()) {
+            cancelSessionNotice();
+            return;
+        }
+        if ("ACKNOWLEDGED".equals(sessionNoticeStatus)
+                || sessionNoticeAttempt != null || now < nextSessionNoticeAttempt) return;
+
+        final SessionNoticePublisher.Attempt attempt = new SessionNoticePublisher.Attempt();
+        sessionNoticeAttempt = attempt;
+        sessionNoticeStatus = "SENDING";
         final String identifier = publicSessionLabel;
         final android.content.Context app = getApplicationContext();
+        final String previousResult = lastLoggedNoticeResult;
         new Thread(() -> {
-            final SessionNoticePublisher.Result result = SessionNoticePublisher.publish(app, identifier);
-            SystemLogStore.record(app, "SESSION NOTICE", result.name(), null);
+            final SessionNoticePublisher.Result result = SessionNoticePublisher.publish(app, identifier, attempt);
+            // Avoid logging every failed retry; disk writes also stay off the UI thread.
+            if (!attempt.isCancelled() && !result.name().equals(previousResult)) {
+                SystemLogStore.record(app, "SESSION NOTICE", result.name(), null);
+            }
             handler.post(() -> {
-                if (isFinishing() || isDestroyed() || leavingSession) return;
+                // Ignore late callbacks after cancellation, recreation, or session end.
+                if (sessionNoticeAttempt != attempt) return;
+                sessionNoticeAttempt = null;
+                if (!canPublishSessionNotice()) {
+                    sessionNoticeStatus = "UNKNOWN";
+                    return;
+                }
                 sessionNoticeStatus = result.name();
-                // The normal tick renders this status without affecting play.
+                nextSessionNoticeAttempt = SystemClock.elapsedRealtime() + SESSION_NOTICE_RETRY_MS;
+                lastLoggedNoticeResult = sessionNoticeStatus;
             });
         }, "session-notice").start();
+    }
+
+    private void cancelSessionNotice() {
+        if (sessionNoticeAttempt != null) {
+            SessionNoticePublisher.Attempt attempt = sessionNoticeAttempt;
+            sessionNoticeAttempt = null;
+            attempt.cancel();
+        }
+        if ("SENDING".equals(sessionNoticeStatus)) sessionNoticeStatus = "UNKNOWN";
+        nextSessionNoticeAttempt = 0L;
     }
 
     private int sessionNoticeStatusResource() {
@@ -453,19 +498,17 @@ public class GameActivity extends StarkLocalizedActivity {
 
     // Display the result of the local software puzzle or elapsed session.
     private void renderResultPanel() {
-        boolean showResult = isResult() || publicResultVisible;
+        boolean showResult = isResult();
         if (!showResult) {
             gameBody.setVisibility(View.VISIBLE);
             resultPanel.setVisibility(View.GONE);
             return;
         }
-        boolean success = publicResultVisible && !isResult() ? publicResultMatches : state == State.SUCCESS;
-        if (publicResultVisible) primary.setText(R.string.stark_l10n_023);
+        boolean success = state == State.SUCCESS;
         primary.setBackgroundTintList(ColorStateList.valueOf(success
                 ? Color.rgb(53, 71, 45) : Color.rgb(99, 44, 44)));
         if (resultPanel.getVisibility() == View.VISIBLE) return;
-        populateResultPresentation(resultPanel, success, publicResultVisible && !isResult()
-                ? !publicResultMatches : state == State.INCORRECT);
+        populateResultPresentation(resultPanel, success, state == State.INCORRECT);
         gameBody.setVisibility(View.GONE);
         resultPanel.setAlpha(0f);
         resultPanel.setVisibility(View.VISIBLE);
@@ -500,34 +543,6 @@ public class GameActivity extends StarkLocalizedActivity {
         ((TextView) panel.findViewById(R.id.resultPauses)).setText(String.valueOf(sessionPauses));
     }
 
-    // Full-screen presentation only. The session clock and recorded outcome are unchanged.
-    private void showPublicResultPresentation(boolean matches) {
-        if (publicResultVisible || isFinishing()) return;
-        publicResultMatches = matches;
-        publicResultVisible = true;
-        refresh();
-        if (!publicResultVisible) return;
-        if (matches) {
-            playSuccessBeeps(true);
-        } else {
-            playLocalAudio(R.raw.sfx_explosion);
-            playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
-        }
-    }
-
-    private void stopPublicResultAudio() {
-        handler.removeCallbacksAndMessages(successAudioToken);
-        releaseVoice();
-        if (gameTone != null) gameTone.stopTone();
-    }
-
-    private void dismissPublicResultPresentation() {
-        if (!publicResultVisible) return;
-        publicResultVisible = false;
-        stopPublicResultAudio();
-        resultPanel.setVisibility(View.GONE);
-    }
-
     private void saveCheckpoint(boolean force) {
         if (!sessionPlayed || sessionRecorded || remainingMs<=0 || leavingSession) return;
         if (state!=State.ACTIVE && state!=State.PAUSED) return;
@@ -549,7 +564,6 @@ public class GameActivity extends StarkLocalizedActivity {
         lastAudioSecond = second;
 
         if (previous == State.ACTIVE && (state == State.EXPIRED || state == State.INCORRECT)) {
-            dismissPublicResultPresentation();
             playLocalAudio(R.raw.sfx_explosion);
             playGameTone(ToneGenerator.TONE_DTMF_0, 5000);
             return;
@@ -565,7 +579,6 @@ public class GameActivity extends StarkLocalizedActivity {
             }
             return;
         }
-        if (publicResultVisible) return;
         // If a session starts at an announcement mark, announce it once.
         if (previous == State.STANDBY || previous == State.PRE_GAME) {
             playAnnouncement(second);
@@ -658,10 +671,6 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void playSuccessBeeps() {
-        playSuccessBeeps(false);
-    }
-
-    private void playSuccessBeeps(boolean preview) {
         handler.removeCallbacksAndMessages(successAudioToken);
         releaseVoice();
         if (gameTone == null) return;
@@ -669,9 +678,7 @@ public class GameActivity extends StarkLocalizedActivity {
         long start = SystemClock.uptimeMillis();
         for (int i = 0; i < 7; i++) {
             handler.postAtTime(() -> {
-                if (foreground && !leavingSession && (preview
-                        ? publicResultVisible
-                        : state == State.SUCCESS)) {
+                if (foreground && !leavingSession && state == State.SUCCESS) {
                     playGameTone(ToneGenerator.TONE_DTMF_2, 200);
                 }
             }, successAudioToken, start + i * 300L);
@@ -720,9 +727,10 @@ public class GameActivity extends StarkLocalizedActivity {
     }
 
     private void returnToMenu() {
+        leavingSession=true;
+        cancelSessionNotice();
         refresh();
         saveSessionHistory(isResult());
-        leavingSession=true;
         SessionRecoveryStore.clear(this,sessionId);
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -743,8 +751,8 @@ public class GameActivity extends StarkLocalizedActivity {
         tick.run();
     }
     @Override protected void onStop() {
-        dismissPublicResultPresentation();
         foreground = false;
+        cancelSessionNotice();
         handler.removeCallbacks(tick);
         if (!leavingSession && !isFinishing()) {
             if (state==State.ACTIVE) {
