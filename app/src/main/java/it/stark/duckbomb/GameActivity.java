@@ -42,7 +42,9 @@ public class GameActivity extends StarkLocalizedActivity {
     private long totalMs, remainingMs, deadlineMs, preGameMs;
     private int delaySeconds = 60;
     private TextView timer, label, status, message, detail;
-    private ProgressBar progress;
+    private ProgressBar progress, rotationProgress;
+    private View rotationPanel;
+    private TextView rotationTimer;
     private Button primary, end, delayValue, autoStart;
     private View autoPanel, keyboardPanel, gameBody, resultPanel;
     private TextView resultOperation, resultDuration, resultPlayed, resultPauses;
@@ -71,6 +73,11 @@ public class GameActivity extends StarkLocalizedActivity {
     // Public label for the local software puzzle in Standard mode.
     private String publicSessionLabel = "";
     private int publicLabelFeedback;
+    // Advanced uses a reproducible sequence tied to elapsed active play, not wall time.
+    private String advancedSeed = "";
+    private AdvancedLabelSequence advancedLabels;
+    private int advancedSlot = -1;
+    private boolean advancedCheckpointReady;
     private boolean leavingSession;
     private long lastCheckpoint = -1L, lastBatteryCheck = -1L;
     private State checkpointState;
@@ -118,6 +125,7 @@ public class GameActivity extends StarkLocalizedActivity {
             sessionPlayed = saved.getBoolean("logPlayed", false);
             sessionRecorded = saved.getBoolean("logRecorded", false);
             sessionNoticeStatus = saved.getString("sessionNoticeStatus", "IDLE");
+            advancedSeed = saved.getString("advancedSeed", "");
             if ("SENDING".equals(sessionNoticeStatus)) sessionNoticeStatus = "UNKNOWN";
         }
         if (saved == null && getIntent().hasExtra("recoverSessionId")) {
@@ -127,11 +135,23 @@ public class GameActivity extends StarkLocalizedActivity {
                 sessionOpenedAt=entry.opened; totalMs=entry.total; remainingMs=entry.remaining;
                 sessionPauses=entry.pauses; delaySeconds=entry.delay; sessionPlayed=true;
                 gameMode=entry.mode;
-                if (gameMode == GameMode.STANDARD) sessionNoticeStatus = "UNKNOWN";
+                if (usesPublicLabel()) sessionNoticeStatus = "UNKNOWN";
+                advancedSeed = entry.advancedSeed;
                 deadlineMs=0; state=State.PAUSED;
                 SystemLogStore.record(this,"RECOVERY","Session restored in standby",null);
             } else {
                 finish(); return;
+            }
+        }
+        if (saved != null && gameMode == GameMode.ADVANCED && sessionPlayed
+                && (state == State.ACTIVE || state == State.PAUSED)) {
+            // onStop may have persisted a newer checkpoint than the instance-state bundle.
+            SessionRecoveryStore.Entry entry = SessionRecoveryStore.read(this);
+            if (entry != null && sessionId.equals(entry.id) && entry.mode == GameMode.ADVANCED
+                    && AdvancedLabelSequence.validSeed(entry.advancedSeed) && entry.remaining <= remainingMs) {
+                remainingMs = entry.remaining;
+                advancedSeed = entry.advancedSeed;
+                sessionPauses = Math.max(sessionPauses, entry.pauses);
             }
         }
         if (gameMode == GameMode.STANDARD && sessionPlayed) {
@@ -151,6 +171,9 @@ public class GameActivity extends StarkLocalizedActivity {
         message = findViewById(R.id.txtGameMessage);
         detail = findViewById(R.id.txtGameDetail);
         progress = findViewById(R.id.gameProgress);
+        rotationPanel = findViewById(R.id.advancedRotationPanel);
+        rotationTimer = findViewById(R.id.txtAdvancedRotationTimer);
+        rotationProgress = findViewById(R.id.advancedRotationProgress);
         primary = findViewById(R.id.btnGamePrimary);
         end = findViewById(R.id.btnEndSession);
         autoPanel = findViewById(R.id.autoPanel);
@@ -189,7 +212,7 @@ public class GameActivity extends StarkLocalizedActivity {
         previewCode = findViewById(R.id.txtPreviewCode);
         submit = findViewById(R.id.btnPreviewSubmit);
         submit.setOnClickListener(v -> {
-            if (gameMode == GameMode.STANDARD) checkPublicLabel();
+            if (usesPublicLabel()) checkPublicLabel();
             else submitTrainingAnswer();
         });
         ViewGroup keyboard = findViewById(R.id.keyboardPreview);
@@ -230,9 +253,14 @@ public class GameActivity extends StarkLocalizedActivity {
         updateSubmit();
     }
 
+    private boolean usesPublicLabel() {
+        return gameMode == GameMode.STANDARD || gameMode == GameMode.ADVANCED;
+    }
+
     private void updateSubmit() {
         boolean supported = gameMode == GameMode.TRAINING
-                || (gameMode == GameMode.STANDARD && PublicLabelCheck.valid(publicSessionLabel));
+                || (usesPublicLabel() && PublicLabelCheck.valid(publicSessionLabel)
+                    && (gameMode != GameMode.ADVANCED || advancedCheckpointReady));
         boolean enabled = state == State.ACTIVE && supported && previewInput.length() == 6;
         submit.setEnabled(enabled);
         submit.setAlpha(enabled ? 1f : 0.55f);
@@ -240,8 +268,9 @@ public class GameActivity extends StarkLocalizedActivity {
 
     private void checkPublicLabel() {
         refresh(); // Deadline takes priority over a late answer, just as in Training.
-        if (gameMode != GameMode.STANDARD || state != State.ACTIVE
-                || previewInput.length() != 6 || !PublicLabelCheck.valid(publicSessionLabel)) return;
+        if (!usesPublicLabel() || state != State.ACTIVE
+                || previewInput.length() != 6 || !PublicLabelCheck.valid(publicSessionLabel)
+                || (gameMode == GameMode.ADVANCED && !advancedCheckpointReady)) return;
         boolean matches = PublicLabelCheck.matches(publicSessionLabel, previewInput.toString());
         publicLabelFeedback = matches ? R.string.public_label_check_match : R.string.public_label_check_mismatch;
         previewInput.setLength(0);
@@ -348,6 +377,9 @@ public class GameActivity extends StarkLocalizedActivity {
             sessionPlayed = true;
         }
         if (firstStandardStart) initializeSessionNotice();
+        if (gameMode == GameMode.ADVANCED && (state == State.ACTIVE || state == State.PAUSED)) {
+            updateAdvancedLabel();
+        }
         updateSessionNotice(now);
         updateGameAudio();
         long shown = state == State.PRE_GAME ? Math.max(0, deadlineMs - now) : remainingMs;
@@ -391,7 +423,7 @@ public class GameActivity extends StarkLocalizedActivity {
         String modeDetail = state == State.PRE_GAME
                 ? getString(R.string.stark_l10n_182) + gameMode.name() + getString(R.string.stark_l10n_183) + formatTime(remainingMs)
                 : getString(R.string.stark_l10n_184) + gameMode.name();
-        if (gameMode == GameMode.STANDARD && sessionPlayed) {
+        if (usesPublicLabel() && sessionPlayed) {
             modeDetail += "\n" + getString(sessionNoticeStatusResource());
             if (canPublishSessionNotice() && !"ACKNOWLEDGED".equals(sessionNoticeStatus)
                     && !"SENDING".equals(sessionNoticeStatus)) {
@@ -408,6 +440,7 @@ public class GameActivity extends StarkLocalizedActivity {
         progress.setProgress((int) Math.max(0, Math.min(1000,
                 Math.round(1000.0 * shown / Math.max(1L, denominator)))));
         progress.setProgressTintList(ColorStateList.valueOf(color));
+        renderRotationCountdown(now);
         primary.setText(action);
         primary.setBackgroundTintList(ColorStateList.valueOf(actionColor));
         autoPanel.setVisibility(state == State.STANDBY ? View.VISIBLE : View.GONE);
@@ -424,6 +457,21 @@ public class GameActivity extends StarkLocalizedActivity {
         }
     }
 
+    // A view of the existing active-play clock, not a second independent timer.
+    private void renderRotationCountdown(long now) {
+        boolean visible = gameMode == GameMode.ADVANCED
+                && (state == State.ACTIVE || state == State.PAUSED);
+        rotationPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (!visible) return;
+        long left = AdvancedLabelSequence.untilNextSlotMs(totalMs, remainingMs);
+        int color = left <= 5_000L ? RED : left <= 15_000L ? AMBER : GREEN;
+        boolean pulse = state == State.ACTIVE && left <= 5_000L && now % 1000L >= 500L;
+        rotationTimer.setTextColor(pulse ? RED_DIM : color);
+        setTextIfChanged(rotationTimer, formatTime(left));
+        rotationProgress.setProgress((int)(1000L * left / AdvancedLabelSequence.INTERVAL_MS));
+        rotationProgress.setProgressTintList(ColorStateList.valueOf(pulse ? RED_DIM : color));
+    }
+
     // One identifier per local session; networking never changes the session clock.
     private void initializeSessionNotice() {
         publicSessionLabel = SessionNoticeTransport.newIdentifier();
@@ -433,9 +481,30 @@ public class GameActivity extends StarkLocalizedActivity {
         nextSessionNoticeAttempt = 0L;
     }
 
+    private void updateAdvancedLabel() {
+        if (advancedLabels == null) {
+            if (!AdvancedLabelSequence.validSeed(advancedSeed)) {
+                advancedSeed = AdvancedLabelSequence.newSeed();
+            }
+            advancedLabels = new AdvancedLabelSequence(advancedSeed);
+        }
+        int slot = AdvancedLabelSequence.slot(totalMs, remainingMs);
+        if (slot == advancedSlot) return;
+        // Cancel obsolete in-flight sends and ignore their callbacks, even after an ACK race.
+        cancelSessionNotice();
+        advancedSlot = slot;
+        publicSessionLabel = advancedLabels.labelAt(slot);
+        sessionNoticeStatus = "UNKNOWN";
+        publicLabelFeedback = 0;
+        advancedCheckpointReady = false;
+        // Persist the seed and matching clock before allowing this label to be published.
+        saveCheckpoint(true);
+    }
+
     private boolean canPublishSessionNotice() {
         return foreground && !leavingSession && !isFinishing() && !isDestroyed()
-                && gameMode == GameMode.STANDARD && sessionPlayed && !sessionRecorded
+                && usesPublicLabel() && sessionPlayed && !sessionRecorded
+                && (gameMode != GameMode.ADVANCED || advancedCheckpointReady)
                 && (state == State.ACTIVE || state == State.PAUSED)
                 && PublicLabelCheck.valid(publicSessionLabel);
     }
@@ -547,10 +616,14 @@ public class GameActivity extends StarkLocalizedActivity {
         if (!sessionPlayed || sessionRecorded || remainingMs<=0 || leavingSession) return;
         if (state!=State.ACTIVE && state!=State.PAUSED) return;
         long now=SystemClock.elapsedRealtime();
-        if (!force && checkpointState==state && (state==State.PAUSED || now-lastCheckpoint<5000L)) return;
+        if (!force && checkpointState==state && now-lastCheckpoint<5000L) return;
+        if (!force && checkpointState==state && state==State.PAUSED
+                && (gameMode != GameMode.ADVANCED || advancedCheckpointReady)) return;
         lastCheckpoint=now; checkpointState=state;
-        if (!SessionRecoveryStore.save(this,sessionId,sessionName,totalMs,remainingMs,sessionOpenedAt,sessionPauses,delaySeconds,gameMode)) {
+        if (!SessionRecoveryStore.save(this,sessionId,sessionName,totalMs,remainingMs,sessionOpenedAt,sessionPauses,delaySeconds,gameMode,advancedSeed)) {
             SystemLogStore.record(this,"RECOVERY","Checkpoint write failed",null);
+        } else if (gameMode == GameMode.ADVANCED) {
+            advancedCheckpointReady = true;
         }
     }
 
@@ -783,6 +856,7 @@ public class GameActivity extends StarkLocalizedActivity {
         out.putBoolean("logPlayed", sessionPlayed);
         out.putBoolean("logRecorded", sessionRecorded);
         out.putString("sessionNoticeStatus", sessionNoticeStatus);
+        out.putString("advancedSeed", advancedSeed);
         super.onSaveInstanceState(out);
     }
     private void enableFullscreen() {

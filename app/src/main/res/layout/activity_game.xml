@@ -19,6 +19,35 @@
                 <TextView android:layout_width="match_parent" android:layout_height="96dp" android:text="20:00" android:textSize="86sp" android:textColor="#FFFFFF" android:id="@+id/txtGameTimer" android:gravity="center" android:fontFamily="monospace" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="32sp" android:autoSizeMaxTextSize="86sp" android:autoSizeStepGranularity="2sp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stark_l10n_029" android:textSize="13sp" android:textColor="#E5BA68" android:id="@+id/txtGameMessage" android:gravity="center" android:textStyle="bold" />
                 <ProgressBar android:id="@+id/gameProgress" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:max="1000" android:progress="1000" android:progressTint="#91AA78" android:progressBackgroundTint="#21262D" style="?android:attr/progressBarStyleHorizontal" />
+                <LinearLayout
+                    android:id="@+id/advancedRotationPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="5dp"
+                    android:background="@drawable/menu_rounded"
+                    android:backgroundTint="#161B22"
+                    android:visibility="gone">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/advanced_rotation_label" android:textSize="11sp"
+                        android:gravity="center" android:textColor="#8B949E" android:letterSpacing="0.04"
+                        android:includeFontPadding="false" />
+                    <TextView android:id="@+id/txtAdvancedRotationTimer" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="00:45" android:textSize="28sp"
+                        android:textColor="#91AA78" android:fontFamily="monospace" android:textStyle="bold"
+                        android:gravity="center" android:includeFontPadding="false" />
+                    <ProgressBar android:id="@+id/advancedRotationProgress"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent" android:layout_height="5dp"
+                        android:layout_marginTop="3dp" android:max="1000" android:progress="1000"
+                        android:progressTint="#91AA78" android:progressBackgroundTint="#21262D"
+                        android:contentDescription="@string/advanced_rotation_label" />
+                </LinearLayout>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="12sp" android:textColor="#8B949E" android:id="@+id/txtGameDetail" android:layout_marginTop="5dp" android:gravity="center" />
             </LinearLayout>
             <LinearLayout
